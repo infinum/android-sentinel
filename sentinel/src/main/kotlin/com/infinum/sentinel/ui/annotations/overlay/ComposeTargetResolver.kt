@@ -28,7 +28,11 @@ internal class ComposeTargetResolver : TargetResolver {
     }
 
     private fun TargetNode.matches(annotation: SentinelAnnotation): Boolean =
-        type == annotation.targetType &&
-            (annotation.sourceLocation == null || sourceLocation == annotation.sourceLocation) &&
-            (annotation.testTag == null || testTag == annotation.testTag)
+        type == annotation.targetType && matchesSource(annotation) && matchesTestTag(annotation)
+
+    private fun TargetNode.matchesSource(annotation: SentinelAnnotation): Boolean =
+        annotation.sourceLocation == null || sourceLocation == annotation.sourceLocation
+
+    private fun TargetNode.matchesTestTag(annotation: SentinelAnnotation): Boolean =
+        annotation.testTag == null || testTag == annotation.testTag
 }

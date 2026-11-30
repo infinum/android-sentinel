@@ -31,7 +31,14 @@ internal class ViewTargetResolver(
     }
 
     private fun TargetNode.matches(annotation: SentinelAnnotation): Boolean =
-        type == annotation.targetType &&
-            (annotation.viewId == null || viewId == annotation.viewId) &&
-            (annotation.viewId != null || annotation.text == null || text == annotation.text)
+        type == annotation.targetType && matchesId(annotation) && matchesText(annotation)
+
+    private fun TargetNode.matchesId(annotation: SentinelAnnotation): Boolean =
+        annotation.viewId == null || viewId == annotation.viewId
+
+    /** Text identifies the element only when it has no id. */
+    private fun TargetNode.matchesText(annotation: SentinelAnnotation): Boolean {
+        if (annotation.viewId != null) return true
+        return annotation.text == null || text == annotation.text
+    }
 }
