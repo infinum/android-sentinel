@@ -105,6 +105,7 @@ dependencies {
     debugImplementation(project(":tool-networkproxy-okhttp"))
     releaseImplementation(project(":tool-networkproxy-okhttp-no-op"))
     debugImplementation(project(":tool-timber"))
+    debugImplementation(project(":tool-deeplinks"))
 
     debugImplementation(project(":tool-showkase"))
     releaseImplementation(project(":tool-showkase-no-op"))

@@ -31,6 +31,7 @@ kotlin = "2.4.21"
 ksp = "2.3.14"
 leakcanary = "2.14"
 lifecycle = "2.11.0"
+navigation3 = "1.2.2"
 okhttp = "5.5.1"
 orgjson = "20250517"
 preference = "1.2.1"
@@ -54,6 +55,7 @@ toolleakcanary = { module = "com.infinum.sentinel:tool-leakcanary", version.ref 
 toolappgallery = { module = "com.infinum.sentinel:tool-appgallery", version.ref = "sentinel" }
 toolgoogleplay = { module = "com.infinum.sentinel:tool-googleplay", version.ref = "sentinel" }
 tooltimber = { module = "com.infinum.sentinel:tool-timber", version.ref = "sentinel" }
+tooldeeplinks = { module = "com.infinum.sentinel:tool-deeplinks", version.ref = "sentinel" }
 toolnetworkemulatorokhttp = { module = "com.infinum.sentinel:tool-networkemulator-okhttp", version.ref = "sentinel" }
 toolnetworkemulatorokhttpnoop = { module = "com.infinum.sentinel:tool-networkemulator-okhttp-no-op", version.ref = "sentinel" }
 toolnetworkproxyokhttp = { module = "com.infinum.sentinel:tool-networkproxy-okhttp", version.ref = "sentinel" }
@@ -126,6 +128,9 @@ compose-ui-tooling-data = { module = "androidx.compose.ui:ui-tooling-data" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 
 dbinspector = { module = "com.infinum.dbinspector:dbinspector", version.ref = "dbinspector" }
 
@@ -154,7 +159,10 @@ compose = [
     "compose-ui-tooling-preview",
     "androidx-activity-compose",
     "androidx-lifecycle-runtime-compose",
-    "androidx-lifecycle-viewmodel-compose"
+    "androidx-lifecycle-viewmodel-compose",
+    "androidx-lifecycle-viewmodel-navigation3",
+    "androidx-navigation3-runtime",
+    "androidx-navigation3-ui"
 ]
 androidx = [
     "androidx-core",
@@ -182,6 +190,7 @@ tools = [
     "toolappgallery",
     "toolgoogleplay",
     "tooltimber",
+    "tooldeeplinks",
     "toolnetworkemulatorokhttp",
     "toolnetworkproxyokhttp",
     "toolshowkase"
