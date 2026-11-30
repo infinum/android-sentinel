@@ -411,11 +411,10 @@ apply the changes.
 
 Each note records the element's type, its `R.id` resource entry name (Views), its position among
 same-type siblings, the Activity and Fragment it belongs to and — for Compose — the composable
-name, its `Modifier.testTag` and its `file:line` when Compose exposes them. The `text` field
-captures the element's live visible text, so a note on a filled-in field carries what that field
-currently shows; password fields are the exception and contribute no `text` at all. See
-[Compose support](#compose-support) below: on Compose builds verified so far this per-composable
-data is not available, and a Compose note instead identifies the hosting Compose view.
+name, its `Modifier.testTag` and its `file:line`. The `text` field captures the element's live
+visible text, so a note on a filled-in field carries what that field currently shows. Password
+fields are the exception and contribute no `text` at all. For Compose, `text` comes from the
+semantics tree, never from remembered state.
 
 #### Compose support
 
@@ -426,24 +425,22 @@ Compose targets are resolved through the Compose tooling data API. Source locati
 debugImplementation("androidx.compose.ui:ui-tooling:$composeVersion")
 ```
 
-Without it, or when the Compose version cannot be read, resolution falls back to the hosting
-`ComposeView` instead of crashing.
+From Compose 1.12, the runtime records source information only when a tool asks for it. Sentinel
+asks for it at startup with `Composer.setDiagnosticStackTraceMode(ComposeStackTraceMode.SourceInformation)`.
+This only affects compositions created after Sentinel starts, which is every screen when Sentinel
+is set up in `Application.onCreate`. Sentinel runs only in debug builds, so release builds keep the
+default.
 
-**Limitation: per-composable resolution does not currently work.** Verified on device against
-Compose 1.11.4: Compose replaced the classic `SlotTable` with a dual composer architecture
-(`GapComposer`/`LinkComposer`), and source information no longer reaches the tooling `Group` tree
-— every group comes back with `name = null` and `location = null`. Sentinel's reflection chain
-itself works correctly: the composition is found and the group tree is built and correctly
-bounded. The data it depends on simply isn't there any more. This is an upstream Compose
-regression, not a Sentinel defect. The recipe above is expected to still work on Compose versions
-before 1.11 — that is untested, since only 1.11.4 was checked on device — and
-`androidx.compose.ui:ui-tooling` on the debug runtime classpath is required for source locations
-to work at all, on any version. In practice, tapping a composable today resolves the annotation
-to its hosting Compose view, not the composable itself.
+Verified on device with Compose 1.12.1 (BOM 2026.09.00). Each note gets the composable path, such
+as `CheckoutScreen>…>PrimaryButton>Button>…`, and the `file:line` of the tapped node.
 
-**Workaround: give your `ComposeView` an id.** Because resolution falls back to the hosting view,
-giving the root `ComposeView` an `android:id` turns an unusable result into a merely coarse, but
-still greppable, one:
+**Limitation:** the selected element is the deepest named node under the tap. This is often a
+framework node such as `ReusableComposeNode` at `Layout.kt:128`, not your own composable. Use
+`targetPath` to find your composable, or give it a `Modifier.testTag`.
+
+Without `ui-tooling`, or when the Compose version cannot be read, resolution falls back to the
+hosting `ComposeView` instead of crashing. Give your `ComposeView` an id, so that this fallback is
+still searchable:
 
 ```kotlin
 ComposeView(context).apply {
@@ -452,11 +449,8 @@ ComposeView(context).apply {
 }
 ```
 
-Verified on device: with an id set, the note records `ComposeView` as its type and
-`compose_root` as its `viewId`, which an agent can find by searching for `@+id/compose_root`.
-Without an id, the note records `AndroidComposeView` as its type and nothing else to search by.
-Setting an id on your `ComposeView` is the single most useful thing you can do for Compose
-screens today.
+With an id set, the fallback note records `ComposeView` as its type and `compose_root` as its
+`viewId`. Without an id, it records `AndroidComposeView` and nothing else to search by.
 
 #### Export destination
 

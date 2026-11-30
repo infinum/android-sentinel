@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.data.UiToolingDataApi
 internal class ComposeTargetNode(
     val group: Group,
     override val parent: TargetNode?,
+    private val texts: List<ComposeText> = emptyList(),
 ) : TargetNode {
     override val type: String = group.name.orEmpty()
 
@@ -25,7 +26,12 @@ internal class ComposeTargetNode(
     override val sourceLocation: String? =
         ComposeSupport.formatSourceLocation(group.location?.sourceFile, group.location?.lineNumber ?: -1)
 
-    override val text: String? = group.data.filterIsInstance<String>().firstOrNull()
+    /**
+     * The first displayed text inside this group, from semantics. It is never read from
+     * [Group.data], because that slot data can hold remembered secrets.
+     */
+    override val text: String? =
+        texts.firstOrNull { it.bounds.isInside(group.box) }?.text
 
     override val bounds: Bounds =
         Bounds(group.box.left, group.box.top, group.box.right, group.box.bottom)
@@ -33,11 +39,14 @@ internal class ComposeTargetNode(
     override val annotatable: Boolean = type.isNotEmpty() && sourceLocation != null
 
     override val children: List<TargetNode> =
-        group.children.filter { !it.box.isEmpty() }.map { ComposeTargetNode(it, this) }
+        group.children.filter { !it.box.isEmpty() }.map { ComposeTargetNode(it, this, texts) }
 
     private companion object {
         private val TEST_TAG_REGEX = Regex("""testTag=([A-Za-z0-9_\-.]+)""")
 
         private fun androidx.compose.ui.unit.IntRect.isEmpty(): Boolean = width <= 0 || height <= 0
+
+        private fun androidx.compose.ui.unit.IntRect.isInside(other: androidx.compose.ui.unit.IntRect): Boolean =
+            !isEmpty() && intersect(other) == this
     }
 }

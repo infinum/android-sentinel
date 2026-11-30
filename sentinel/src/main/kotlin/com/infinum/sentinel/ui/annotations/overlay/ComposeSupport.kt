@@ -4,9 +4,17 @@ import android.util.SparseArray
 import android.view.View
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.Composition
+import androidx.compose.runtime.ExperimentalComposeRuntimeApi
+import androidx.compose.runtime.tooling.ComposeStackTraceMode
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.tooling.data.Group
 import androidx.compose.ui.tooling.data.UiToolingDataApi
 import androidx.compose.ui.tooling.data.asTree
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.roundToIntRect
 
 /**
  * The reflection boundary for Compose support.
@@ -34,6 +42,26 @@ internal object ComposeSupport {
         }
     }
 
+    /**
+     * Makes Compose record source information, which gives each group its name and `file:line`.
+     *
+     * From Compose 1.12 the runtime records it only in [ComposeStackTraceMode.SourceInformation].
+     * Without it no group is annotatable, and every tap selects the whole `ComposeView`. The mode
+     * applies only to compositions created after this call, so call it at startup. A Compose
+     * version without this API is ignored: the 1.11 versions we checked record source information
+     * by default. Sentinel runs only in debug builds, so the extra recording cost does not reach
+     * release.
+     */
+    @OptIn(ExperimentalComposeRuntimeApi::class)
+    fun enableSourceInformation() {
+        if (!isAvailable) return
+        try {
+            Composer.setDiagnosticStackTraceMode(ComposeStackTraceMode.SourceInformation)
+        } catch (ignored: LinkageError) {
+            // This Compose version does not have the API.
+        }
+    }
+
     /** Whether [view] is the private view type Compose uses to host a composition. */
     fun isComposeHost(view: View): Boolean =
         isAvailable && view.javaClass.name.contains("AndroidComposeView")
@@ -48,7 +76,7 @@ internal object ComposeSupport {
     @OptIn(UiToolingDataApi::class)
     fun rootNodeOf(view: View): TargetNode? =
         try {
-            groupTreeOf(view)?.let { ComposeTargetNode(it, parent = null) }
+            groupTreeOf(view)?.let { ComposeTargetNode(it, parent = null, texts = visibleTextsOf(view)) }
         } catch (ignored: LinkageError) {
             null
         } catch (ignored: Exception) {
@@ -62,6 +90,28 @@ internal object ComposeSupport {
     fun formatSourceLocation(sourceFile: String?, lineNumber: Int): String? {
         if (sourceFile.isNullOrBlank() || lineNumber <= 0) return null
         return "${sourceFile.substringAfterLast('/')}:$lineNumber"
+    }
+
+    /**
+     * The displayed text of every semantics node under [view], in window coordinates.
+     *
+     * The text comes from semantics, not from the slot table, because slot data also holds
+     * remembered values such as tokens. A password field and its whole subtree are skipped, and
+     * typed input (`EditableText`) is never read.
+     */
+    private fun visibleTextsOf(view: View): List<ComposeText> {
+        val root = (view as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode ?: return emptyList()
+        val result = mutableListOf<ComposeText>()
+        fun visit(node: SemanticsNode) {
+            if (node.config.contains(SemanticsProperties.Password)) return
+            node.config.getOrNull(SemanticsProperties.Text)
+                ?.joinToString(" ") { it.text }
+                ?.takeIf { it.isNotBlank() }
+                ?.let { result += ComposeText(node.boundsInWindow.roundToIntRect(), it) }
+            node.children.forEach(::visit)
+        }
+        visit(root)
+        return result
     }
 
     @OptIn(UiToolingDataApi::class)
@@ -101,3 +151,6 @@ internal object ComposeSupport {
         return field.get(this) as? Composer
     }
 }
+
+/** A semantics node's displayed text and its bounds in window coordinates. */
+internal data class ComposeText(val bounds: IntRect, val text: String)

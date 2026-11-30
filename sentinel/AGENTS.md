@@ -1,6 +1,6 @@
 # sentinel (core library)
 
-Namespace `com.infinum.sentinel`. Sources are in `src/main/kotlin/com/infinum/sentinel/`. There is no Java. Compose is `compileOnly` and used only by the Annotations tool's target resolution (`ui/annotations/overlay`), behind `ComposeSupport.isAvailable`, so apps without Compose never load it.
+Namespace `com.infinum.sentinel`. Sources are in `src/main/kotlin/com/infinum/sentinel/`. There is no Java. Compose is `compileOnly` and used only by the Annotations tool's target resolution (`ui/annotations/overlay`), behind `ComposeSupport.isAvailable`, so apps without Compose never load it. `ComposeSupport.enableSourceInformation()` runs when the overlay starts, because Compose 1.12+ records composable names and `file:line` only in the `SourceInformation` stack-trace mode.
 
 ## Public API
 

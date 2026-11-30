@@ -6,11 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 /**
@@ -42,6 +48,7 @@ class ComposeSampleActivity : ComponentActivity() {
 private fun CheckoutScreen() {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(text = "Checkout")
+        PasswordField()
         PrimaryButton(label = "Submit")
         PrimaryButton(label = "Cancel")
     }
@@ -55,4 +62,16 @@ private fun PrimaryButton(label: String) {
     ) {
         Text(text = label)
     }
+}
+
+/** A password field, so a device check can confirm that its value never reaches an exported note. */
+@Composable
+private fun PasswordField() {
+    var password by remember { mutableStateOf("sample-secret") }
+    OutlinedTextField(
+        value = password,
+        onValueChange = { password = it },
+        label = { Text(text = "Password") },
+        visualTransformation = PasswordVisualTransformation(),
+    )
 }

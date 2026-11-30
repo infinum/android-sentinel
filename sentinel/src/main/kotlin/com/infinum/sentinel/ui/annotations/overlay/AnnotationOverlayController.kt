@@ -87,6 +87,7 @@ internal class AnnotationOverlayController(
     )
 
     fun start(application: Application) {
+        ComposeSupport.enableSourceInformation()
         application.registerActivityLifecycleCallbacks(this)
         combine(cache.active, cache.load()) { active, annotations -> active to annotations }
             .onEach { (active, annotations) -> sync(active, annotations) }
@@ -181,6 +182,7 @@ internal class AnnotationOverlayController(
         if (!active) {
             selected = null
             selectionAnchor = null
+            view.selection = null
             card?.hide()
         }
         // The stored notes changed, so a rebind that failed before may now succeed.
@@ -441,7 +443,8 @@ internal class AnnotationOverlayController(
         if (host !is FragmentActivity) return null
         var deepest: Fragment? = null
         fun visit(fragments: List<Fragment>) {
-            for (fragment in fragments) {
+            // A hidden Fragment keeps its view and bounds, so skip it and its children.
+            for (fragment in fragments.filter { it.isVisible }) {
                 val view = fragment.view ?: continue
                 val location = IntArray(2)
                 view.getLocationOnScreen(location)

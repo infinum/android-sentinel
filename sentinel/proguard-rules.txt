@@ -8,6 +8,15 @@
 -keep public class com.infinum.sentinel.ui.tools.CertificateTool {
   public protected *;
 }
+-keep public class com.infinum.sentinel.ui.tools.AnnotationsTool {
+  public protected *;
+}
+-keep public class com.infinum.sentinel.annotations.AnnotationExporter {
+  public protected *;
+}
+-keep public class com.infinum.sentinel.annotations.ClipboardAnnotationExporter {
+  public protected *;
+}
 -keep public class com.infinum.sentinel.databinding.**
 
 # KotlinX Serialization
