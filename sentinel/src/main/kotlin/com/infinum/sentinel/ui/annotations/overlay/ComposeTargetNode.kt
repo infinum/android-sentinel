@@ -1,5 +1,7 @@
 package com.infinum.sentinel.ui.annotations.overlay
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.tooling.data.Group
 import androidx.compose.ui.tooling.data.UiToolingDataApi
 
@@ -19,9 +21,12 @@ internal class ComposeTargetNode(
 
     override val viewId: String? = null
 
+    /**
+     * Only an emitted layout node carries modifiers, and a named composable is a call group with
+     * none. So the tag is this node's own, or else the nearest tag on an ancestor node.
+     */
     override val testTag: String? =
-        group.modifierInfo
-            .firstNotNullOfOrNull { info -> TEST_TAG_REGEX.find(info.modifier.toString())?.groupValues?.get(1) }
+        group.modifierInfo.firstNotNullOfOrNull { testTagOf(it.modifier) } ?: parent?.testTag
 
     override val sourceLocation: String? =
         ComposeSupport.formatSourceLocation(group.location?.sourceFile, group.location?.lineNumber ?: -1)
@@ -43,6 +48,21 @@ internal class ComposeTargetNode(
 
     private companion object {
         private val TEST_TAG_REGEX = Regex("""testTag=([A-Za-z0-9_\-.]+)""")
+
+        /**
+         * Compose 1.12 reads the tag from the element's inspector properties, because its
+         * `toString()` no longer includes the tag. Older versions print `testTag=<tag>`.
+         */
+        private fun testTagOf(modifier: Modifier): String? {
+            val inspectable = modifier as? InspectableValue
+            if (inspectable?.nameFallback == TEST_TAG) {
+                return inspectable.valueOverride as? String
+                    ?: inspectable.inspectableElements.firstOrNull { it.name == "tag" }?.value as? String
+            }
+            return TEST_TAG_REGEX.find(modifier.toString())?.groupValues?.get(1)
+        }
+
+        private const val TEST_TAG = "testTag"
 
         private fun androidx.compose.ui.unit.IntRect.isEmpty(): Boolean = width <= 0 || height <= 0
 
