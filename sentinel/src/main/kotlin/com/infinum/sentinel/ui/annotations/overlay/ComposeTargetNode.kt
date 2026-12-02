@@ -23,10 +23,10 @@ internal class ComposeTargetNode(
 
     /**
      * Only an emitted layout node carries modifiers, and a named composable is a call group with
-     * none. So the tag is this node's own, or else the nearest tag on an ancestor node.
+     * none. So the tag is this node's own, or the tag of the layout node it emits (a descendant
+     * with the same bounds), or else the nearest tag on an ancestor node.
      */
-    override val testTag: String? =
-        group.modifierInfo.firstNotNullOfOrNull { testTagOf(it.modifier) } ?: parent?.testTag
+    override val testTag: String? = emittedTagOf(group, group.box) ?: parent?.testTag
 
     override val sourceLocation: String? =
         ComposeSupport.formatSourceLocation(group.location?.sourceFile, group.location?.lineNumber ?: -1)
@@ -63,6 +63,16 @@ internal class ComposeTargetNode(
         }
 
         private const val TEST_TAG = "testTag"
+
+        /**
+         * The tag of [group], or of a descendant that fills the same [box]. A child with other
+         * bounds is a different element, so its tag does not identify [group].
+         */
+        private fun emittedTagOf(group: Group, box: androidx.compose.ui.unit.IntRect): String? =
+            group.modifierInfo.firstNotNullOfOrNull { testTagOf(it.modifier) }
+                ?: group.children
+                    .filter { !box.isEmpty() && it.box == box }
+                    .firstNotNullOfOrNull { emittedTagOf(it, box) }
 
         private fun androidx.compose.ui.unit.IntRect.isEmpty(): Boolean = width <= 0 || height <= 0
 
