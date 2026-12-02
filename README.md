@@ -209,6 +209,8 @@ _Sentinel_ provides several different levels of tools for a developer to impleme
 - `Preference Editor` - by tapping any preference _Sentinel_ opens a screen where you can edit
   current value
 - `CertificateTool` - opens a list of system and user provided X.509 certificates with details    
+- `AnnotationsTool` - attach free-text notes to elements on the running app and copy them to
+  the clipboard as JSON for a coding agent, or send them anywhere with your own exporter
 
 #### Dependency wrappers
 
@@ -377,6 +379,104 @@ _Plain_ formatter is selected by default, but selecting any other is persisted b
 - `JSON`
 - `XML`
 - `HTML`
+
+### Annotations
+
+Attach free-text notes to elements on the running app, then export them so a coding agent can
+apply the changes.
+
+- Navigate the host app to the screen you want to annotate **first**, and scroll to the part you
+  want to annotate. Once capture is armed it consumes every touch, so the app can't be navigated
+  or scrolled until capture stops. See below.
+- Open **Tools** and tap **Annotations**, then **Enable annotations** (or **Start annotating**
+  once notes already exist). The whole Sentinel panel closes — not just the Annotations screen —
+  and the live app returns with capture armed. Tap any element to select it and write a note.
+- Tapping the already-selected element widens the selection to its parent, so a note can target a
+  whole card rather than the label inside it.
+- While capture is armed the overlay consumes every touch, including scrolls, so the host app
+  can't be navigated or scrolled. To annotate a different screen or a part further down, stop
+  capture with the draggable **✕** control, navigate or scroll, then re-arm from **Tools** >
+  **Annotations**. A long press on the **✕** reopens the
+  Sentinel panel with capture still armed, instead of stopping it.
+- Saved notes stay on screen as a numbered badge and an outline. They follow the element as the
+  screen scrolls and are re-bound after navigating away and back. Tap a badge to edit or delete
+  that note.
+- The export button copies every unsent note to the clipboard as JSON. The destination can be
+  changed: see [Export destination](#export-destination).
+- Exported notes stay in the list, marked **Sent**, and are skipped by the next export. Editing a
+  sent note's text makes it pending again. Delete notes one by one, or clear them all from the
+  toolbar.
+- Notes live in memory only, for the app process's lifetime. Killing the process — including a
+  plain app kill from Recents — discards every unexported note, so export before you do.
+
+Each note records the element's type, its `R.id` resource entry name (Views), its position among
+same-type siblings, the Activity and Fragment it belongs to and — for Compose — the composable
+name, its `Modifier.testTag` and its `file:line`. The `text` field captures the element's live
+visible text, so a note on a filled-in field carries what that field currently shows. Password
+fields are the exception and contribute no `text` at all. For Compose, `text` comes from the
+semantics tree, never from remembered state.
+
+#### Compose support
+
+Compose targets are resolved through the Compose tooling data API. Source locations require
+`androidx.compose.ui:ui-tooling` on the debug runtime classpath:
+
+```kotlin
+debugImplementation("androidx.compose.ui:ui-tooling:$composeVersion")
+```
+
+From Compose 1.12, the runtime records source information only when a tool asks for it. Sentinel
+asks for it at startup with `Composer.setDiagnosticStackTraceMode(ComposeStackTraceMode.SourceInformation)`.
+This only affects compositions created after Sentinel starts, which is every screen when Sentinel
+is set up in `Application.onCreate`. Sentinel runs only in debug builds, so release builds keep the
+default.
+
+Verified on device with Compose 1.12.1 (BOM 2026.09.00). Each note gets the composable path, such
+as `CheckoutScreen>…>PrimaryButton>Button>…`, and the `file:line` of the tapped node.
+
+**Limitation:** the selected element is the deepest named node under the tap. This is often a
+framework node such as `ReusableComposeNode` at `Layout.kt:128`, not your own composable. Use
+`targetPath` to find your composable, or give it a `Modifier.testTag`.
+
+Without `ui-tooling`, or when the Compose version cannot be read, resolution falls back to the
+hosting `ComposeView` instead of crashing. Give your `ComposeView` an id, so that this fallback is
+still searchable:
+
+```kotlin
+ComposeView(context).apply {
+    id = R.id.compose_root
+    setContent { /* ... */ }
+}
+```
+
+With an id set, the fallback note records `ComposeView` as its type and `compose_root` as its
+`viewId`. Without an id, it records `AndroidComposeView` and nothing else to search by.
+
+#### Export destination
+
+`AnnotationsTool()` uses `ClipboardAnnotationExporter`, which copies the JSON to the clipboard
+and labels the button **Copy to clipboard**. To send the notes somewhere else, such as an issue
+tracker or a coding agent's API, pass your own `AnnotationExporter`. It supplies the button's icon
+and label, and receives the finished JSON array and the number of notes in it:
+
+```kotlin
+class IssueTrackerExporter : AnnotationExporter {
+    override fun icon(): Int = R.drawable.ic_upload
+    override fun label(): Int = R.string.send_to_tracker
+
+    override suspend fun export(context: Context, json: String, count: Int): String {
+        withContext(Dispatchers.IO) { tracker.post(json) }
+        return "Sent $count notes"
+    }
+}
+
+Sentinel.watch(setOf(AnnotationsTool(exporter = IssueTrackerExporter())))
+```
+
+Return a short status message, or throw to report a failure; failed notes stay pending.
+`export` is called on the main thread, so move network or disk work to another dispatcher. An
+exporter that uses the network needs the `INTERNET` permission in your app: Sentinel itself does
+not declare it.
 
 ### Crash monitor
 
