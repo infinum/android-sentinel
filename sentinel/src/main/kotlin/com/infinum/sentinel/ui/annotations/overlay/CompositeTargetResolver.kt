@@ -2,6 +2,7 @@ package com.infinum.sentinel.ui.annotations.overlay
 
 import android.view.View
 import android.view.ViewGroup
+import com.infinum.sentinel.annotations.AnnotationToolkit
 import com.infinum.sentinel.annotations.SentinelAnnotation
 
 /**
@@ -26,7 +27,12 @@ internal class CompositeTargetResolver(
         return views.resolve(root, x, y)
     }
 
+    /**
+     * A note re-binds only within the toolkit it was captured in. Otherwise a View note whose
+     * point now lies inside a composition could match a composable that shares its type name.
+     */
     override fun rebind(annotation: SentinelAnnotation, root: View): ResolvedTarget? {
+        if (annotation.toolkit != AnnotationToolkit.COMPOSE) return views.rebind(annotation, root)
         val host = composeHostAt(root, annotation.rebindX, annotation.rebindY)
         if (host != null) {
             val rebound = compose.rebind(annotation, host)

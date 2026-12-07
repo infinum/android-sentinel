@@ -1,6 +1,7 @@
 package com.infinum.sentinel.ui.annotations.overlay
 
 import android.content.res.Resources
+import android.graphics.RectF
 import android.os.Build
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
@@ -10,6 +11,7 @@ import android.widget.Checkable
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import kotlin.math.roundToInt
 
 /**
  * Adapts an Android [View] subtree to [TargetNode].
@@ -168,10 +170,32 @@ internal class ViewTargetNode(
             }
         }
 
+        /**
+         * The screen rectangle [view] covers, after its own and its ancestors' transforms
+         * (translation, scale, rotation). `width` and `height` are layout sizes, so a scaled View
+         * would otherwise get its unscaled size. An untransformed View gives the same result as
+         * `getLocationOnScreen` plus its size.
+         */
         private fun boundsOf(view: View): Bounds {
-            val location = IntArray(2)
-            view.getLocationOnScreen(location)
-            return Bounds(location[0], location[1], location[0] + view.width, location[1] + view.height)
+            val rect = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+            var current = view
+            var parent = current.parent as? View
+            while (parent != null) {
+                if (!current.matrix.isIdentity) current.matrix.mapRect(rect)
+                rect.offset((current.left - parent.scrollX).toFloat(), (current.top - parent.scrollY).toFloat())
+                current = parent
+                parent = current.parent as? View
+            }
+            // current is the window's root view, which has no transform: add its screen position.
+            val rootLocation = IntArray(2)
+            current.getLocationOnScreen(rootLocation)
+            rect.offset(rootLocation[0].toFloat(), rootLocation[1].toFloat())
+            return Bounds(
+                rect.left.roundToInt(),
+                rect.top.roundToInt(),
+                rect.right.roundToInt(),
+                rect.bottom.roundToInt(),
+            )
         }
     }
 }

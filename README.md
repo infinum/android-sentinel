@@ -412,9 +412,12 @@ apply the changes.
 Each note records the element's type, its `R.id` resource entry name (Views), its position among
 same-type siblings, the Activity and Fragment it belongs to and — for Compose — the composable
 name, its `Modifier.testTag` and its `file:line`. The `text` field captures the element's live
-visible text, so a note on a filled-in field carries what that field currently shows. Password
-fields are the exception and contribute no `text` at all. For Compose, `text` comes from the
-semantics tree, never from remembered state.
+visible text. For a View, that includes a filled-in field: the note carries what the field
+currently shows. Password fields are the exception and contribute no `text` at all.
+
+For Compose, `text` comes from the semantics tree, never from remembered state. Only displayed
+text (`SemanticsProperties.Text`, such as a `Text` composable) is read.
+The value typed into a Compose text field (`EditableText`) is never collected, password or not.
 
 #### Compose support
 

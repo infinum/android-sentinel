@@ -20,9 +20,12 @@ internal class AnnotationsViewModel(
     private val exporter: AnnotationExporter,
 ) : BaseChildViewModel<AnnotationsState, AnnotationsEvent>() {
     private val exporting = MutableStateFlow(false)
+    private val exportMessage = MutableStateFlow<String?>(null)
 
     override fun data() {
-        combine(cache.load(), exporting) { annotations, isExporting -> AnnotationsState.Data(annotations, isExporting) }
+        combine(cache.load(), exporting, exportMessage) { annotations, isExporting, message ->
+            AnnotationsState.Data(annotations, isExporting, message)
+        }
             .onEach { setState(it) }
             .launchIn(viewModelScope)
     }
@@ -37,6 +40,11 @@ internal class AnnotationsViewModel(
             cache.active.value = true
             emitEvent(AnnotationsEvent.CaptureArmed)
         }
+
+    /** The screen showed [AnnotationsState.Data.exportMessage], so it is cleared. */
+    fun exportMessageShown() {
+        exportMessage.value = null
+    }
 
     fun delete(id: String) = launch { cache.remove(id) }
 
@@ -59,21 +67,17 @@ internal class AnnotationsViewModel(
                 if (pending.isEmpty()) {
                     val reason =
                         if (all.isEmpty()) R.string.sentinel_annotations_empty_export else R.string.sentinel_annotations_all_exported
-                    emitEvent(AnnotationsEvent.ExportFailed(context.getString(reason)))
+                    exportMessage.value = context.getString(reason)
                     return@launch
                 }
                 val json = io { SentinelAnnotation.toExportJson(pending) }
                 val message = exporter.export(context, json, pending.size)
                 cache.markSent(pending)
-                emitEvent(AnnotationsEvent.ExportFinished(message))
+                exportMessage.value = message
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                emitEvent(
-                    AnnotationsEvent.ExportFailed(
-                        context.getString(R.string.sentinel_annotations_export_failed, error.message.orEmpty()),
-                    ),
-                )
+                exportMessage.value = context.getString(R.string.sentinel_annotations_export_failed, error.message.orEmpty())
             } finally {
                 exporting.value = false
             }

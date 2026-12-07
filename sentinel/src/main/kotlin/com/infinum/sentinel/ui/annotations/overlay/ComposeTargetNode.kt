@@ -10,12 +10,19 @@ import androidx.compose.ui.tooling.data.UiToolingDataApi
  *
  * A group is annotatable when it has both a name and a source location, that is, it is a
  * composable the developer wrote rather than an anonymous framework group.
+ *
+ * [Group.box] and the semantics [texts] are in window coordinates. [windowOffsetX] and
+ * [windowOffsetY] are the window's position on screen, which [bounds] adds so the node is in
+ * screen coordinates like the tap point and every other [TargetNode]. In split-screen or a
+ * freeform window the offset is not zero.
  */
 @OptIn(UiToolingDataApi::class)
 internal class ComposeTargetNode(
     val group: Group,
     override val parent: TargetNode?,
     private val texts: List<ComposeText> = emptyList(),
+    private val windowOffsetX: Int = 0,
+    private val windowOffsetY: Int = 0,
 ) : TargetNode {
     override val type: String = group.name.orEmpty()
 
@@ -39,12 +46,17 @@ internal class ComposeTargetNode(
         texts.firstOrNull { it.bounds.isInside(group.box) }?.text
 
     override val bounds: Bounds =
-        Bounds(group.box.left, group.box.top, group.box.right, group.box.bottom)
+        Bounds(
+            group.box.left + windowOffsetX,
+            group.box.top + windowOffsetY,
+            group.box.right + windowOffsetX,
+            group.box.bottom + windowOffsetY,
+        )
 
     override val annotatable: Boolean = type.isNotEmpty() && sourceLocation != null
 
     override val children: List<TargetNode> =
-        group.children.filter { !it.box.isEmpty() }.map { ComposeTargetNode(it, this, texts) }
+        group.children.filter { !it.box.isEmpty() }.map { ComposeTargetNode(it, this, texts, windowOffsetX, windowOffsetY) }
 
     private companion object {
         private val TEST_TAG_REGEX = Regex("""testTag=([A-Za-z0-9_\-.]+)""")

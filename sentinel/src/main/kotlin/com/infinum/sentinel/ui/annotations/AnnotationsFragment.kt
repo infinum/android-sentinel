@@ -49,7 +49,7 @@ internal class AnnotationsFragment : BaseChildFragment<AnnotationsState, Annotat
         }
     }
 
-    override fun onState(state: AnnotationsState) =
+    override fun onState(state: AnnotationsState) {
         when (state) {
             is AnnotationsState.Data -> {
                 adapter.submitList(state.annotations.mapIndexed { index, annotation -> AnnotationRow(index + 1, annotation) })
@@ -58,8 +58,13 @@ internal class AnnotationsFragment : BaseChildFragment<AnnotationsState, Annotat
                 binding.emptyLayout.visibility = if (empty) View.VISIBLE else View.GONE
                 binding.actionsLayout.visibility = if (empty) View.GONE else View.VISIBLE
                 binding.recyclerView.visibility = if (empty) View.GONE else View.VISIBLE
+                state.exportMessage?.let { message ->
+                    showMessage(message)
+                    viewModel.exportMessageShown()
+                }
             }
         }
+    }
 
     override fun onEvent(event: AnnotationsEvent) =
         when (event) {
@@ -67,8 +72,6 @@ internal class AnnotationsFragment : BaseChildFragment<AnnotationsState, Annotat
             // so the host app comes forward. finishAndRemoveTask only removes the task when called
             // from its root activity, so here it would act like a plain finish.
             is AnnotationsEvent.CaptureArmed -> requireActivity().finishAffinity()
-            is AnnotationsEvent.ExportFinished -> showMessage(event.message)
-            is AnnotationsEvent.ExportFailed -> showMessage(event.message)
         }
 
     /**

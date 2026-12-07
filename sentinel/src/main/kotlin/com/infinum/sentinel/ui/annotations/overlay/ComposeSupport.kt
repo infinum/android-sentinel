@@ -76,12 +76,24 @@ internal object ComposeSupport {
     @OptIn(UiToolingDataApi::class)
     fun rootNodeOf(view: View): TargetNode? =
         try {
-            groupTreeOf(view)?.let { ComposeTargetNode(it, parent = null, texts = visibleTextsOf(view)) }
+            groupTreeOf(view)?.let { group ->
+                val (offsetX, offsetY) = windowOffsetOf(view)
+                ComposeTargetNode(group, parent = null, texts = visibleTextsOf(view), windowOffsetX = offsetX, windowOffsetY = offsetY)
+            }
         } catch (ignored: LinkageError) {
             null
         } catch (ignored: Exception) {
             null
         }
+
+    /** The on-screen position of [view]'s window origin: its screen location minus its window location. */
+    private fun windowOffsetOf(view: View): Pair<Int, Int> {
+        val onScreen = IntArray(2)
+        val inWindow = IntArray(2)
+        view.getLocationOnScreen(onScreen)
+        view.getLocationInWindow(inWindow)
+        return (onScreen[0] - inWindow[0]) to (onScreen[1] - inWindow[1])
+    }
 
     /**
      * `file:line`, with any leading path stripped so the value matches what a developer would

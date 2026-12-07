@@ -61,8 +61,8 @@ internal class AnnotationStopButton(
                     cancelLongPress()
                 }
                 if (dragging) {
-                    translationX = dx
-                    translationY = dy
+                    translationX = clampTranslation(dx, left, width, (parent as? View)?.width)
+                    translationY = clampTranslation(dy, top, height, (parent as? View)?.height)
                     consumed = true
                 }
             }
@@ -76,6 +76,17 @@ internal class AnnotationStopButton(
         get() = android.view.ViewConfiguration.get(context).scaledTouchSlop
 
     companion object {
+        /**
+         * Limits a drag so the control stays inside its parent: [start] + the result stays
+         * between 0 and [parentSize] - [size]. Without a measured parent the drag is not limited.
+         */
+        fun clampTranslation(translation: Float, start: Int, size: Int, parentSize: Int?): Float {
+            if (parentSize == null || parentSize <= 0) return translation
+            val min = -start.toFloat()
+            val max = (parentSize - size - start).toFloat().coerceAtLeast(min)
+            return translation.coerceIn(min, max)
+        }
+
         fun visibilityFor(captureActive: Boolean): Int = if (captureActive) View.VISIBLE else View.GONE
     }
 }
