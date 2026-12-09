@@ -15,6 +15,7 @@ Each module has its own `AGENTS.md` with the details. **Read it before changing 
 | [`tool-googleplay`](tool-googleplay/AGENTS.md), [`tool-appgallery`](tool-appgallery/AGENTS.md) | Open the app's store listing |
 | [`tool-timber`](tool-timber/AGENTS.md) | In-app log viewer backed by a Timber tree |
 | [`tool-networkemulator-okhttp`](tool-networkemulator-okhttp/AGENTS.md) (+ [`-no-op`](tool-networkemulator-okhttp-no-op/AGENTS.md)) | OkHttp interceptor that adds delay/failures, with a settings UI |
+| [`tool-networkproxy-okhttp`](tool-networkproxy-okhttp/AGENTS.md) (+ [`-no-op`](tool-networkproxy-okhttp-no-op/AGENTS.md)) | OkHttp interceptor that modifies or mocks responses by rule, with a rules UI |
 | [`tool-showkase`](tool-showkase/AGENTS.md) (+ [`-no-op`](tool-showkase-no-op/AGENTS.md)) | Launcher for the Airbnb Showkase browser |
 | [`tool-deeplinks`](tool-deeplinks/AGENTS.md) | Lists the app's declared deep links and launches saved variants (Compose UI) |
 
@@ -24,7 +25,7 @@ Each module has its own `AGENTS.md` with the details. **Read it before changing 
 - Static checks (what CI runs, `.github/workflows/code-analysis.yml`): `./gradlew lintAll detektAll` (or `runStaticChecks`), plus `./gradlew verifyJavadoc`.
   - `detekt` has `autoCorrect = true` and **rewrites files**. Config: `config/detekt.yml` (maxIssues 0).
 - Build the sample: `./gradlew :sample:assembleDebug :sample:assembleRelease`.
-- Tests exist only in `sentinel` and `tool-deeplinks`. See each module's `AGENTS.md`. CI does not run tests, so run them locally. CI runs `apiCheck` only for `sentinel` and `sentinel-no-op`, as a side effect of the Javadoc job's Maven Local publish (see below), so run the root `apiCheck` locally too.
+- Tests exist only in `sentinel`, `tool-deeplinks` and `tool-networkproxy-okhttp`. See each module's `AGENTS.md`. CI does not run tests, so run them locally. CI runs `apiCheck` only for `sentinel` and `sentinel-no-op`, as a side effect of the Javadoc job's Maven Local publish (see below), so run the root `apiCheck` locally too.
 - Public API dumps: `./gradlew apiDump` / `apiCheck` (binary-compatibility-validator). Every library module commits `api/<module>.api`, and `publish*` tasks depend on `apiCheck`.
 - Javadoc check: `./gradlew verifyJavadoc` (defined in `dokka.gradle`) fails if a module's published javadoc jar has no page for a public top-level class in its `api/<module>.api`. `publish*` tasks depend on it. CI publishes the core to Maven Local first, unsigned, because tool modules need the core's catalog version. That publish runs `:sentinel:apiCheck` (including `compareSentinelApis`, which reads every tool's `.api`), so a stale core dump or a real/no-op mismatch in any module fails the Javadoc job. Classes that are public in the dump but get no Dokka page also fail it: `@PublishedApi internal` classes, KDoc `@suppress`, `@file:JvmName` facades and Java sources outside `src/main/kotlin`. Packages hidden from Dokka go in the `suppressedPackages` list in `dokka.gradle`, which the check also skips.
 - Publish locally: `./gradlew deployDebug` (Maven Local). Release publishing (`deployAll`) is done by maintainers only.

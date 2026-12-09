@@ -48,7 +48,7 @@ The project is organized in the following modules:
 ## Requirements
 
 This plugin has been written in Kotlin but works both inside Kotlin and Java projects. Minimum
-required API level to use _Sentinel_ is *24*.
+required API level to use _Sentinel_ is *24*. Apps need Kotlin 2.3 or newer and compileSdk 37.
 _Sentinel_ is built with and for AndroidX projects.
 
 ## Usage

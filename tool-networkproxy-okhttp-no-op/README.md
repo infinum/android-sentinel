@@ -8,5 +8,5 @@ releaseImplementation("com.infinum.sentinel:tool-networkproxy-okhttp-no-op:$sent
 ```
 
 The no-op `NetworkProxyTool` comes from `sentinel-no-op`, not from this module, so
-`Sentinel.watch(setOf(NetworkProxyTool()))` compiles in both build types. The stub only has the no-argument
-constructor, so pass a custom name or listener only from a debug source set.
+`Sentinel.watch(setOf(NetworkProxyTool()))` compiles in both build types. The stub has the same `name` and `listener`
+constructor parameters as the real tool and ignores them.
