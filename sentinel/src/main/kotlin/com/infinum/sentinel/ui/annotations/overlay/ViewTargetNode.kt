@@ -1,6 +1,7 @@
 package com.infinum.sentinel.ui.annotations.overlay
 
 import android.content.res.Resources
+import android.graphics.Matrix
 import android.graphics.RectF
 import android.os.Build
 import android.text.InputType
@@ -177,15 +178,19 @@ internal class ViewTargetNode(
          * `getLocationOnScreen` plus its size.
          */
         private fun boundsOf(view: View): Bounds {
-            val rect = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+            // Compose the whole chain first and map the rectangle once. Mapping at each level would
+            // take the bounding box of a box, which grows with every rotated ancestor.
+            val transform = Matrix()
             var current = view
             var parent = current.parent as? View
             while (parent != null) {
-                if (!current.matrix.isIdentity) current.matrix.mapRect(rect)
-                rect.offset((current.left - parent.scrollX).toFloat(), (current.top - parent.scrollY).toFloat())
+                transform.postConcat(current.matrix)
+                transform.postTranslate((current.left - parent.scrollX).toFloat(), (current.top - parent.scrollY).toFloat())
                 current = parent
                 parent = current.parent as? View
             }
+            val rect = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+            transform.mapRect(rect)
             // current is the window's root view, which has no transform: add its screen position.
             val rootLocation = IntArray(2)
             current.getLocationOnScreen(rootLocation)
