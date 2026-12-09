@@ -259,6 +259,7 @@ annotation processor has to run over your own sources. The short version:
 debugImplementation   "com.infinum.sentinel:tool-showkase:$sentinelVersion"
 releaseImplementation "com.infinum.sentinel:tool-showkase-no-op:$sentinelVersion"
 debugImplementation   "com.airbnb.android:showkase:1.0.5"
+debugImplementation   "androidx.compose.material:material-icons-core"
 kspDebug              "com.airbnb.android:showkase-processor:1.0.5"
 ```
 

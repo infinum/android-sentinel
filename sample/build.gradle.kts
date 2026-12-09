@@ -112,6 +112,9 @@ dependencies {
 
     debugImplementation(libs.showkase)
     debugImplementation(libs.compose.material)
+    // Showkase draws `Icons.Filled` in its app bar. Since material 1.12 no longer brings the
+    // icons artifact in transitively, the browser crashes with NoClassDefFoundError without it.
+    debugImplementation(libs.compose.material.icons.core)
 
     // Variant-scoped on purpose. The project-wide `ksp` configuration would run the
     // processor for release, where the browser runtime does not exist.
