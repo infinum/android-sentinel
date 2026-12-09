@@ -8,6 +8,12 @@ internal interface AnnotationCache {
     /** Single source of truth for whether capture mode is armed. */
     val active: MutableStateFlow<Boolean>
 
+    /**
+     * Whether an export is running. It lives here, not in a screen's ViewModel, so a second
+     * annotations screen cannot start another export of the same notes.
+     */
+    val exporting: MutableStateFlow<Boolean>
+
     fun load(): StateFlow<List<SentinelAnnotation>>
 
     /** Stores [annotation], assigning an id when it has none. Returns the stored copy. */

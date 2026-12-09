@@ -42,12 +42,7 @@ internal class ViewTargetNode(
      * text is withheld (see [isPasswordInput]), but its developer-authored `contentDescription`
      * is still used.
      */
-    override val text: String? =
-        when {
-            view is TextView && !isPasswordInput(view) && view.text.isNotEmpty() -> view.text.toString()
-            view.contentDescription != null -> view.contentDescription.toString()
-            else -> null
-        }
+    override val text: String? = liveTextOf(view)
 
     override val bounds: Bounds = boundsOf(view)
 
@@ -92,7 +87,24 @@ internal class ViewTargetNode(
             emptyList()
         }
 
-    private companion object {
+    companion object {
+        /** The text [text] reports for [view]. Reads only [view], so it is cheap enough to call every frame. */
+        fun liveTextOf(view: View): String? =
+            when {
+                view is TextView && !isPasswordInput(view) && view.text.isNotEmpty() -> view.text.toString()
+                view.contentDescription != null -> view.contentDescription.toString()
+                else -> null
+            }
+
+        /**
+         * Whether a note's captured text must still match [view] for the note to stay on it. A
+         * list recycles one View for many rows that share an id, so only the text tells them
+         * apart. A text field is the exception: its text is the user's input and changes as they
+         * type, so the id alone identifies it. A label whose text changes legitimately, such as a
+         * counter, loses its note until it shows the captured text again.
+         */
+        fun identifiedByText(view: View): Boolean = view !is EditText
+
         /** [SentinelOverlayView]s are not listed here because [children] already drops them. */
         private val CHROME_TYPES =
             setOf(

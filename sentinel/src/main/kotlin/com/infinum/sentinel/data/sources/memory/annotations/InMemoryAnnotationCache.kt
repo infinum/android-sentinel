@@ -19,6 +19,8 @@ internal class InMemoryAnnotationCache : AnnotationCache {
 
     override val active = MutableStateFlow(false)
 
+    override val exporting = MutableStateFlow(false)
+
     override fun load(): StateFlow<List<SentinelAnnotation>> = annotationsFlow.asStateFlow()
 
     override suspend fun add(annotation: SentinelAnnotation): SentinelAnnotation {

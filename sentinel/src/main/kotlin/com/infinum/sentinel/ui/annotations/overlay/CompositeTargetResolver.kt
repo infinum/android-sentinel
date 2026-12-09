@@ -33,12 +33,8 @@ internal class CompositeTargetResolver(
      */
     override fun rebind(annotation: SentinelAnnotation, root: View): ResolvedTarget? {
         if (annotation.toolkit != AnnotationToolkit.COMPOSE) return views.rebind(annotation, root)
-        val host = composeHostAt(root, annotation.rebindX, annotation.rebindY)
-        if (host != null) {
-            val rebound = compose.rebind(annotation, host)
-            if (rebound != null) return rebound
-        }
-        return views.rebind(annotation, root)
+        // A Compose note only ever comes from the Compose resolver, so a View is never its match.
+        return composeHostAt(root, annotation.rebindX, annotation.rebindY)?.let { compose.rebind(annotation, it) }
     }
 
     /** The deepest Compose host view containing the point, or `null`. */

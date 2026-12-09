@@ -19,11 +19,10 @@ internal class AnnotationsViewModel(
     private val cache: AnnotationCache,
     private val exporter: AnnotationExporter,
 ) : BaseChildViewModel<AnnotationsState, AnnotationsEvent>() {
-    private val exporting = MutableStateFlow(false)
     private val exportMessage = MutableStateFlow<String?>(null)
 
     override fun data() {
-        combine(cache.load(), exporting, exportMessage) { annotations, isExporting, message ->
+        combine(cache.load(), cache.exporting, exportMessage) { annotations, isExporting, message ->
             AnnotationsState.Data(annotations, isExporting, message)
         }
             .onEach { setState(it) }
@@ -54,12 +53,13 @@ internal class AnnotationsViewModel(
      * Exports the notes that have not been sent yet, then marks them sent. Reports the
      * exporter's own status message, or the failure it threw.
      *
-     * Only one export runs at a time, so a second tap cannot send the same batch twice. Only the
+     * Only one export runs at a time, across every annotations screen, so a second tap or a
+     * second screen cannot send the same batch twice. Only the
      * exported snapshot is marked sent: a note edited while the export ran stays pending.
      */
     @Suppress("TooGenericExceptionCaught", "LabeledExpression")
     fun export(context: Context) {
-        if (!exporting.compareAndSet(expect = false, update = true)) return
+        if (!cache.exporting.compareAndSet(expect = false, update = true)) return
         launch {
             try {
                 val all = cache.load().value
@@ -79,7 +79,7 @@ internal class AnnotationsViewModel(
             } catch (error: Exception) {
                 exportMessage.value = context.getString(R.string.sentinel_annotations_export_failed, error.message.orEmpty())
             } finally {
-                exporting.value = false
+                cache.exporting.value = false
             }
         }
     }

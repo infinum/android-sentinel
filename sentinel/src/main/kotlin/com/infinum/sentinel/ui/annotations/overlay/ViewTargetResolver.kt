@@ -21,8 +21,10 @@ internal class ViewTargetResolver(
     /**
      * Re-points [annotation] at the element now painted where it was captured, searching from the
      * deepest hit up through its ancestors. Accepts only a same-type element that also matches the
-     * captured id, or, when the element has no id, the captured text. A field that was not captured
-     * does not constrain the match, so a missing value never orphans a note.
+     * captured id and the captured text. Rows of a list share an id, so the text is what keeps a
+     * note on its own row. A text field is matched on its id alone when it has one, because its
+     * text is the user's input (see [ViewTargetNode.identifiedByText]). A field that was not
+     * captured does not constrain the match, so a missing value never orphans a note.
      */
     override fun rebind(annotation: SentinelAnnotation, root: View): ResolvedTarget? {
         val tree = root.toTargetNode(parent = null, isOpaqueHost = isOpaqueHost)
@@ -36,9 +38,10 @@ internal class ViewTargetResolver(
     private fun TargetNode.matchesId(annotation: SentinelAnnotation): Boolean =
         annotation.viewId == null || viewId == annotation.viewId
 
-    /** Text identifies the element only when it has no id. */
     private fun TargetNode.matchesText(annotation: SentinelAnnotation): Boolean {
-        if (annotation.viewId != null) return true
-        return annotation.text == null || text == annotation.text
+        if (annotation.text == null) return true
+        val identifiedByText = (this as? ViewTargetNode)?.view?.let(ViewTargetNode::identifiedByText) ?: true
+        if (!identifiedByText && annotation.viewId != null) return true
+        return text == annotation.text
     }
 }
