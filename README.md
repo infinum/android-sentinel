@@ -409,7 +409,7 @@ apply the changes.
 - A note stays on its element only while the element shows the text it had when you captured it,
   so a note on a list row does not move to another row when the list recycles its views. A note on
   a label whose text changes, such as a counter, is hidden until the label shows that text again.
-  Text fields are the exception: their id alone keeps the note on them while you type.
+  Text fields with an id are the exception: the id alone keeps the note on them while you type.
 - Notes live in memory only, for the app process's lifetime. Killing the process — including a
   plain app kill from Recents — discards every unexported note, so export before you do.
 

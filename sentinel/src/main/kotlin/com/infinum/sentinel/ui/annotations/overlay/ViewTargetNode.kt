@@ -97,13 +97,22 @@ internal class ViewTargetNode(
             }
 
         /**
-         * Whether a note's captured text must still match [view] for the note to stay on it. A
-         * list recycles one View for many rows that share an id, so only the text tells them
-         * apart. A text field is the exception: its text is the user's input and changes as they
-         * type, so the id alone identifies it. A label whose text changes legitimately, such as a
-         * counter, loses its note until it shows the captured text again.
+         * Whether a note must still show its captured text to stay on [view]. Both the live
+         * handle check and re-binding use this one rule.
          */
-        fun identifiedByText(view: View): Boolean = view !is EditText
+        fun textMustMatch(view: View, capturedViewId: String?, capturedText: String?): Boolean =
+            textMustMatch(isTextField = view is EditText, capturedViewId, capturedText)
+
+        /**
+         * A list recycles one View for many rows that share an id, so only the captured text
+         * tells them apart, and it must match whenever it was captured. A text field with an id
+         * is the exception: its text is the user's input and changes as they type, so the id alone
+         * identifies it. A text field without an id has nothing else, so its text must match too.
+         * A label whose text changes legitimately, such as a counter, loses its note until it
+         * shows the captured text again.
+         */
+        fun textMustMatch(isTextField: Boolean, capturedViewId: String?, capturedText: String?): Boolean =
+            capturedText != null && !(isTextField && capturedViewId != null)
 
         /** [SentinelOverlayView]s are not listed here because [children] already drops them. */
         private val CHROME_TYPES =

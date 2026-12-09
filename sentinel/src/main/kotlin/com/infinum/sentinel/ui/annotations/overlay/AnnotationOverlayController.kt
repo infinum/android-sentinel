@@ -481,7 +481,7 @@ internal class AnnotationOverlayController(
      *
      * A live, attached View handle is read directly, which keeps the per-frame refresh in
      * [refreshMarkers] cheap. It must still show the captured text: a list recycles the View for
-     * another row, and the note must not follow it there (see [ViewTargetNode.identifiedByText]). Only a stale handle (unset, detached, or a Compose group, which is
+     * another row, and the note must not follow it there (see [ViewTargetNode.textMustMatch]). Only a stale handle (unset, detached, or a Compose group, which is
      * never reusable across recomposition) falls back to [TargetResolver.rebind], which walks the
      * tree.
      *
@@ -509,8 +509,8 @@ internal class AnnotationOverlayController(
     /** Whether [view] is attached, laid out and still shows [annotation]'s captured text. */
     private fun isLive(annotation: SentinelAnnotation, view: View): Boolean {
         if (!view.isAttachedToWindow || view.width <= 0) return false
-        val textMatters = annotation.text != null && ViewTargetNode.identifiedByText(view)
-        return !textMatters || ViewTargetNode.liveTextOf(view) == annotation.text
+        return !ViewTargetNode.textMustMatch(view, annotation.viewId, annotation.text) ||
+            ViewTargetNode.liveTextOf(view) == annotation.text
     }
 
     /**

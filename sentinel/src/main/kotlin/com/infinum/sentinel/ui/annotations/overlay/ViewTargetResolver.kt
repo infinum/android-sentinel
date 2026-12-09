@@ -1,6 +1,7 @@
 package com.infinum.sentinel.ui.annotations.overlay
 
 import android.view.View
+import android.widget.EditText
 import com.infinum.sentinel.annotations.AnnotationToolkit
 import com.infinum.sentinel.annotations.SentinelAnnotation
 
@@ -23,7 +24,7 @@ internal class ViewTargetResolver(
      * deepest hit up through its ancestors. Accepts only a same-type element that also matches the
      * captured id and the captured text. Rows of a list share an id, so the text is what keeps a
      * note on its own row. A text field is matched on its id alone when it has one, because its
-     * text is the user's input (see [ViewTargetNode.identifiedByText]). A field that was not
+     * text is the user's input (see [ViewTargetNode.textMustMatch]). A field that was not
      * captured does not constrain the match, so a missing value never orphans a note.
      */
     override fun rebind(annotation: SentinelAnnotation, root: View): ResolvedTarget? {
@@ -39,9 +40,7 @@ internal class ViewTargetResolver(
         annotation.viewId == null || viewId == annotation.viewId
 
     private fun TargetNode.matchesText(annotation: SentinelAnnotation): Boolean {
-        if (annotation.text == null) return true
-        val identifiedByText = (this as? ViewTargetNode)?.view?.let(ViewTargetNode::identifiedByText) ?: true
-        if (!identifiedByText && annotation.viewId != null) return true
-        return text == annotation.text
+        val isTextField = (this as? ViewTargetNode)?.view is EditText
+        return !ViewTargetNode.textMustMatch(isTextField, annotation.viewId, annotation.text) || text == annotation.text
     }
 }
