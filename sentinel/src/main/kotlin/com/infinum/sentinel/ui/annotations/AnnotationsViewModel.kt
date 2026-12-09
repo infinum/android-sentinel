@@ -54,13 +54,15 @@ internal class AnnotationsViewModel(
      * exporter's own status message, or the failure it threw.
      *
      * Only one export runs at a time, across every annotations screen, so a second tap or a
-     * second screen cannot send the same batch twice. Only the
-     * exported snapshot is marked sent: a note edited while the export ran stays pending.
+     * second screen cannot send the same batch twice. The shared flag is released when the job
+     * completes, including when it is cancelled before its body runs, so a closed screen cannot
+     * leave export disabled. Only the exported snapshot is marked sent: a note edited while the
+     * export ran stays pending.
      */
     @Suppress("TooGenericExceptionCaught", "LabeledExpression")
     fun export(context: Context) {
         if (!cache.exporting.compareAndSet(expect = false, update = true)) return
-        launch {
+        launchJob {
             try {
                 val all = cache.load().value
                 val pending = all.filterNot { it.isSent }
@@ -68,7 +70,7 @@ internal class AnnotationsViewModel(
                     val reason =
                         if (all.isEmpty()) R.string.sentinel_annotations_empty_export else R.string.sentinel_annotations_all_exported
                     exportMessage.value = context.getString(reason)
-                    return@launch
+                    return@launchJob
                 }
                 val json = io { SentinelAnnotation.toExportJson(pending) }
                 val message = exporter.export(context, json, pending.size)
@@ -78,9 +80,7 @@ internal class AnnotationsViewModel(
                 throw cancelled
             } catch (error: Exception) {
                 exportMessage.value = context.getString(R.string.sentinel_annotations_export_failed, error.message.orEmpty())
-            } finally {
-                cache.exporting.value = false
             }
-        }
+        }.invokeOnCompletion { cache.exporting.value = false }
     }
 }
