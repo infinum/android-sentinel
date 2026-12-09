@@ -5,6 +5,9 @@ Change Log
 
 * New Sentinel tool: Deep links tool (`tool-deeplinks`) - for listing the deep links an app declares and launching them with custom query parameters
 * Fix Sentinel lists ignoring taps after an overscroll
+* New Sentinel tool: `AnnotationsTool` - attach notes to elements on the running app and copy
+  them to the clipboard as JSON, or send them anywhere with a custom `AnnotationExporter`.
+  Supports both Views and Compose.
 
 ## Version 2.0.0
 

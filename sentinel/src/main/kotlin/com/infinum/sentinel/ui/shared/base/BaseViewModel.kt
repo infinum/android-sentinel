@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -49,8 +50,14 @@ internal abstract class BaseViewModel<State, Event> : ViewModel() {
         scope: CoroutineScope = runningScope,
         block: suspend CoroutineScope.() -> Unit,
     ) {
-        scope.launch(errorHandler + mainDispatchers + supervisorJob) { block.invoke(this) }
+        launchJob(scope, block)
     }
+
+    /** Like [launch], but returns the [Job], for callers that must act when it completes or is cancelled. */
+    protected fun launchJob(
+        scope: CoroutineScope = runningScope,
+        block: suspend CoroutineScope.() -> Unit,
+    ): Job = scope.launch(errorHandler + mainDispatchers + supervisorJob) { block.invoke(this) }
 
     @Suppress("FunctionMinLength")
     protected suspend fun <T> io(block: suspend CoroutineScope.() -> T) = withContext(context = runningDispatchers) { block.invoke(this) }
