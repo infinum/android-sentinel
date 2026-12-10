@@ -106,7 +106,7 @@ internal class SampleQueue {
     }
 
     /**
-     * Returns true if we have enough samples and more than 3/4 of those samples
+     * Returns true if we have at least [MIN_QUEUE_SIZE] samples and at least 3/4 of those samples
      * are in requirement parameters.
      */
     val isTriggered: Boolean
@@ -122,5 +122,6 @@ internal class SampleQueue {
         oldest: Long,
     ) = newest - oldest >= MIN_WINDOW_SIZE
 
-    private fun hasCountPassed() = constrainedCount >= (sampleCount shr 1) + (sampleCount shr 2)
+    /** 3/4 rounded up, so that one sample out of three, right after the trigger starts or clears, is not enough. */
+    private fun hasCountPassed() = sampleCount >= MIN_QUEUE_SIZE && constrainedCount >= sampleCount - (sampleCount shr 2)
 }

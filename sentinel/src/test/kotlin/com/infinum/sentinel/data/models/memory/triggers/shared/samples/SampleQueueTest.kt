@@ -25,6 +25,7 @@ internal class SampleQueueTest {
         const val TEMPO_DRIFT = 0.15
         const val TEMPO_DRIFT_RATE = 1.3 // rad/s
         const val SECONDS = 3
+        const val REQUESTED_RATE_MS = 200L
     }
 
     @Test
@@ -61,12 +62,53 @@ internal class SampleQueueTest {
         }
     }
 
+    @Test
+    fun `ignores a bump right after it starts listening`() {
+        listOf(10, 20, 66, 200).forEach { rate ->
+            (0..400 step 10).forEach { startMs ->
+                val bump = startMs / 1000.0..(startMs + 100) / 1000.0
+                val detected = detections(readingEveryMs = rate) { seconds -> if (seconds in bump) SHAKE_PEAK else 0.0 }
+                assertEquals("every $rate ms, bump at $startMs ms", 0, detected)
+            }
+        }
+    }
+
+    @Test
+    fun `ignores a bump right after a shake clears the queue`() {
+        val queue = SampleQueue()
+        assertTrue(queue.feed(true, true, true, true).last())
+        queue.clear()
+        assertEquals(List(6) { false }, queue.feed(true, false, false, false, false, false, startMs = 1000))
+    }
+
+    @Test
+    fun `needs four samples before it reports a shake`() {
+        assertEquals(listOf(false, false, false, true), SampleQueue().feed(true, true, true, true))
+    }
+
+    @Test
+    fun `needs three of four samples over the threshold`() {
+        assertEquals(List(4) { false }, SampleQueue().feed(true, false, true, false))
+        assertTrue(SampleQueue().feed(false, true, true, true).last())
+        assertTrue(SampleQueue().feed(true, true, false, true).last())
+    }
+
     /** Sideways acceleration in m/s² at [seconds] into a hand shake, whose tempo drifts by up to 15%. */
     private fun shake(seconds: Double): Double {
         val strokes = SHAKE_FREQUENCY * (seconds - TEMPO_DRIFT / TEMPO_DRIFT_RATE * (cos(TEMPO_DRIFT_RATE * seconds) - 1))
         val stroke = sin(2 * PI * strokes)
         return (abs(stroke).pow(SHAKE_SHARPNESS) * SHAKE_PEAK).withSign(stroke)
     }
+
+    /** Adds a reading every 200 ms, the rate the shake trigger asks for, and returns [SampleQueue.isTriggered] after each. */
+    private fun SampleQueue.feed(
+        vararg readings: Boolean,
+        startMs: Long = 0,
+    ): List<Boolean> =
+        readings.mapIndexed { index, triggered ->
+            add((startMs + index * REQUESTED_RATE_MS) * NANOS_IN_MILLI, triggered)
+            isTriggered
+        }
 
     /** Feeds [SECONDS] of readings to a queue the way the shake trigger does and counts the shakes it reports. */
     private fun detections(
