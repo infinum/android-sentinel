@@ -1,5 +1,7 @@
 package com.infinum.sentinel.data.models.memory.triggers.shared.samples
 
+import kotlin.time.Duration.Companion.milliseconds
+
 /** Queue of samples. Keeps a running average.  */
 internal class SampleQueue {
     companion object {
@@ -22,8 +24,7 @@ internal class SampleQueue {
          * between shake strokes outweigh the peaks, so a shake is never detected.
          * Readings that come sooner are dropped. This is a little under 0.2s to allow for jitter.
          */
-        @Suppress("UnderscoresInNumericLiterals")
-        private const val MIN_SAMPLE_SPACING_NANOS: Long = 180000000 // 0.18s
+        private val MIN_SAMPLE_SPACING_NANOS: Long = 180.milliseconds.inWholeNanoseconds
     }
 
     private val pool = SamplePool()
