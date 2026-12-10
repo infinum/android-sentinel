@@ -13,7 +13,8 @@ internal class ShakeTrigger(
     trigger: () -> Unit,
 ) : SensorTrigger(context, trigger, Sensor.TYPE_ACCELEROMETER, SampleQueue()) {
     companion object {
-        private const val MAGNITUDE_THRESHOLD = 169
+        /** The square of 11 m/s², a little over 1 g. Seismic's light preset; it was 13 m/s², the medium one. */
+        internal const val MAGNITUDE_THRESHOLD = 121
     }
 
     override fun threshold(): Int = MAGNITUDE_THRESHOLD

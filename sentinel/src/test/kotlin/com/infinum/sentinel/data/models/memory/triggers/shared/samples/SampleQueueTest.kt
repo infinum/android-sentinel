@@ -1,5 +1,6 @@
 package com.infinum.sentinel.data.models.memory.triggers.shared.samples
 
+import com.infinum.sentinel.data.models.memory.triggers.shake.ShakeTrigger
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -17,7 +18,6 @@ import org.junit.Test
 internal class SampleQueueTest {
     private companion object {
         const val GRAVITY = 9.81
-        const val SHAKE_THRESHOLD = 169 // ShakeTrigger.MAGNITUDE_THRESHOLD, the square of 13 m/s²
         const val NANOS_IN_MILLI = 1_000_000L
         const val SHAKE_FREQUENCY = 4.0 // strokes per second
         const val SHAKE_PEAK = 40.0 // m/s², about 4 g
@@ -78,7 +78,7 @@ internal class SampleQueueTest {
         var timestamp = 0L
         while (timestamp < SECONDS * 1000 * NANOS_IN_MILLI) {
             val x = sideways(timestamp.toDouble() / (1000 * NANOS_IN_MILLI))
-            queue.add(timestamp, x * x + GRAVITY * GRAVITY > SHAKE_THRESHOLD)
+            queue.add(timestamp, x * x + GRAVITY * GRAVITY > ShakeTrigger.MAGNITUDE_THRESHOLD)
             if (queue.isTriggered) {
                 queue.clear()
                 count++
