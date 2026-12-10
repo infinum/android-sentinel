@@ -14,6 +14,16 @@ internal class SampleQueue {
          * is one such device.
          */
         private const val MIN_QUEUE_SIZE = 4
+
+        /**
+         * Minimum time in ns between kept samples. The shake trigger asks for a reading every 0.2s,
+         * but Android sends readings at the fastest rate any app on the device asked for, often every 10ms.
+         * The 3/4 rule in [isTriggered] only works at the requested rate: with fast readings the quiet moments
+         * between shake strokes outweigh the peaks, so a shake is never detected.
+         * Readings that come sooner are dropped. This is a little under 0.2s to allow for jitter.
+         */
+        @Suppress("UnderscoresInNumericLiterals")
+        private const val MIN_SAMPLE_SPACING: Long = 180000000 // 0.18s
     }
 
     private val pool = SamplePool()
@@ -23,7 +33,7 @@ internal class SampleQueue {
     private var constrainedCount = 0
 
     /**
-     * Adds a sample.
+     * Adds a sample, unless it comes less than [MIN_SAMPLE_SPACING] after the newest one.
      *
      * @param timestamp in nanoseconds of sample
      * @param triggered true if > threshold().
@@ -31,7 +41,12 @@ internal class SampleQueue {
     fun add(
         timestamp: Long,
         triggered: Boolean,
-    ) { // Purge samples that proceed window.
+    ) {
+        if (newest?.let { timestamp - it.timestamp < MIN_SAMPLE_SPACING } == true) {
+            return
+        }
+
+        // Purge samples that proceed window.
         purge(timestamp - MAX_WINDOW_SIZE)
 
         // Add the sample to the queue.
