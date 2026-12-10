@@ -23,7 +23,7 @@ internal class SampleQueue {
          * Readings that come sooner are dropped. This is a little under 0.2s to allow for jitter.
          */
         @Suppress("UnderscoresInNumericLiterals")
-        private const val MIN_SAMPLE_SPACING: Long = 180000000 // 0.18s
+        private const val MIN_SAMPLE_SPACING_NANOS: Long = 180000000 // 0.18s
     }
 
     private val pool = SamplePool()
@@ -33,7 +33,7 @@ internal class SampleQueue {
     private var constrainedCount = 0
 
     /**
-     * Adds a sample, unless it comes less than [MIN_SAMPLE_SPACING] after the newest one.
+     * Adds a sample, unless it comes less than [MIN_SAMPLE_SPACING_NANOS] after the newest one.
      *
      * @param timestamp in nanoseconds of sample
      * @param triggered true if > threshold().
@@ -42,7 +42,7 @@ internal class SampleQueue {
         timestamp: Long,
         triggered: Boolean,
     ) {
-        if (newest?.let { timestamp - it.timestamp < MIN_SAMPLE_SPACING } == true) {
+        if (newest?.let { timestamp - it.timestamp < MIN_SAMPLE_SPACING_NANOS } == true) {
             return
         }
 
