@@ -1,0 +1,18 @@
+appId: com.infinum.sentinel.sample.debug
+name: Network Emulator - opens with defaults
+tags:
+  - smoke regression
+properties:
+  junitClassname: e2e.networkemulator
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Network Emulator"
+- assertVisible:
+    id: "enableSwitch"
+    checked: false
+- assertVisible:
+    id: "delayValueText"
+    text: "1000 ms"

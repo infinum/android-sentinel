@@ -1,0 +1,25 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# On the sample's main screen (Sentinel's sheet closed): scrolls to a control and taps it.
+# Env: TARGET_ID (a view id), DIRECTION ("DOWN" if the control is below the visible part, "UP" if above).
+# `direction` can't take a variable, hence the two branches.
+- runFlow:
+    when:
+      true: ${DIRECTION == 'DOWN'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${TARGET_ID}
+          direction: DOWN
+          timeout: 60000
+- runFlow:
+    when:
+      true: ${DIRECTION == 'UP'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${TARGET_ID}
+          direction: UP
+          timeout: 60000
+- tapOn:
+    id: ${TARGET_ID}

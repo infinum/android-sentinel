@@ -1,0 +1,8 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# Start the app again WITHOUT clearing data, then wait for Sentinel's sheet (it opens on every cold start).
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "bottomNavigation"
+    timeout: 60000

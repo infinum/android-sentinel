@@ -1,0 +1,18 @@
+appId: com.infinum.sentinel.sample.debug
+name: Deep links - lists example and manifest links
+tags:
+  - smoke regression
+properties:
+  junitClassname: e2e.deeplinks
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Deep links"
+- assertVisible:
+    id: "titleView"
+    text: "Product 123"
+- assertVisible:
+    id: "sourceView"
+    text: "Declared in the app's manifest"

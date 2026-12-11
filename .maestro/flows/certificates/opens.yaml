@@ -1,0 +1,19 @@
+appId: com.infinum.sentinel.sample.debug
+name: Certificates - lists the two user certificates
+tags:
+  - regression
+properties:
+  junitClassname: e2e.certificates
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Certificates"
+# countView is in both section headers. The system count depends on the device, the user count is the sample's two
+# asset certificates. User certificates come first, so no scrolling.
+- assertVisible:
+    id: "countView"
+    text: "2"
+    rightOf:
+      text: "(?i)user certificates"

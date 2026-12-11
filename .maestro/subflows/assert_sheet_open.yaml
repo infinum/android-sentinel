@@ -1,0 +1,5 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# Don't check for the "Sentinel" title: many tool screens use it too. The bottom bar only exists on the sheet.
+- assertVisible:
+    id: "bottomNavigation"

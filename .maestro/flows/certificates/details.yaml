@@ -1,0 +1,21 @@
+appId: com.infinum.sentinel.sample.debug
+name: Certificates - a user certificate opens its details
+tags:
+  - regression
+properties:
+  junitClassname: e2e.certificates
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Certificates"
+- tapOn:
+    id: "titleView"
+    text: "knobtviker.com"
+- assertVisible:
+    text: "Certificate"
+    childOf:
+      id: "toolbar"
+- assertVisible:
+    id: "sha256View"

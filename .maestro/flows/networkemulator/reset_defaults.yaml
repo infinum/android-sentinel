@@ -1,0 +1,45 @@
+appId: com.infinum.sentinel.sample.debug
+name: Network Emulator - reset restores the defaults
+tags:
+  - regression
+properties:
+  junitClassname: e2e.networkemulator
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Network Emulator"
+- tapOn:
+    id: "enableSwitch"
+- assertVisible:
+    id: "enableSwitch"
+    checked: true
+# The sliders are not in the view hierarchy (no id to select), so they are dragged by position:
+# the fail slider's track sits at about 59% of the screen height, the delay slider's at about 41%.
+- swipe:
+    start: 50%,59%
+    end: 99%,59%
+- assertVisible:
+    id: "failPercentageValueText"
+    text: "100%"
+- assertVisible:
+    id: "delayValueText"
+    text: "1000 ms"
+- swipe:
+    start: 50%,41%
+    end: 99%,41%
+- assertNotVisible:
+    id: "delayValueText"
+    text: "1000 ms"
+- tapOn:
+    id: "resetButton"
+- assertVisible:
+    id: "delayValueText"
+    text: "1000 ms"
+- assertVisible:
+    id: "failPercentageValueText"
+    text: "0%"
+- assertVisible:
+    id: "enableSwitch"
+    checked: false

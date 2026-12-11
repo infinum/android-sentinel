@@ -1,0 +1,25 @@
+appId: com.infinum.sentinel.sample.debug
+name: App info - leaves the app and back returns to the sheet
+tags:
+  - regression
+properties:
+  junitClassname: e2e.external
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/scroll_to_tool.yaml
+    env:
+      TOOL_NAME: "App info"
+- assertVisible:
+    id: "buttonView"
+    text: "App info"
+- tapOn:
+    id: "buttonView"
+    text: "App info"
+    point: 10%,30%  # left part of the row, away from the Tools button (fab)
+# The app was left, so the sheet's button is gone.
+- assertNotVisible:
+    id: "buttonView"
+    text: "App info"
+- back
+- runFlow: ../../subflows/assert_sheet_open.yaml
