@@ -59,6 +59,10 @@ Subflows in `.maestro/subflows/` (all pass `maestro check-syntax`):
 | `annotations/arm_overlay` | written, **never run**. May need an overlay permission. |
 | `certificates/details` | written, **never run**. Taps `titleView` "knobtviker.com", expects toolbar "Certificate" and `sha256View`. |
 
+## Tagging of unfinished flows
+
+These Tier 2 flows are tagged `wip` (excluded by `config.yaml`) until they pass: `timber/search_filters`, `deeplinks/launch_example`, `deeplinks/unhandled_web_link`, `deeplinks/template_variant`, `bundlemonitor/activity_extras_recorded`, `annotations/arm_overlay`, `certificates/details`. When one passes 3 times in a row and is proven to fail, change its tag from `wip` to `regression`.
+
 ## Still to do
 
 1. Diagnose and fix `timber/search_filters`. Run and fix the 3 Deep links, Bundle monitor, Annotations and Certificates Tier 2 flows (never run). The Network Emulator flows already pass once.

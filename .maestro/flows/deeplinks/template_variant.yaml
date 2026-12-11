@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Deep links - a saved variant of a template link is launched and counted
 tags:
-  - regression
+  - wip
 properties:
   junitClassname: e2e.deeplinks
 ---

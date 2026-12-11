@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Bundle monitor - the sample's activity extras are recorded
 tags:
-  - regression
+  - wip
 properties:
   junitClassname: e2e.bundlemonitor
 ---

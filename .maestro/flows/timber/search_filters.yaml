@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Timber - search filters the logs
 tags:
-  - regression
+  - wip
 properties:
   junitClassname: e2e.timber
 ---

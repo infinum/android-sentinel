@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Deep links - a link the app doesn't handle shows a message
 tags:
-  - regression
+  - wip
 properties:
   junitClassname: e2e.deeplinks
 ---

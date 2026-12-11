@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Deep links - launching an example link opens the sample with its parameters
 tags:
-  - regression
+  - wip
 properties:
   junitClassname: e2e.deeplinks
 ---
