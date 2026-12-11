@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Certificates - a user certificate opens its details
 tags:
-  - wip
+  - regression
 properties:
   junitClassname: e2e.certificates
 ---

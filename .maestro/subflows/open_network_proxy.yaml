@@ -1,6 +1,10 @@
 appId: com.infinum.sentinel.sample.debug
 ---
-# Right after a cold start, Sentinel's sheet is already open
-- tapOn: "Network Proxy"
+# Right after a cold start, Sentinel's sheet is already open.
+# open_tool (not tapOn: "Network Proxy"): the row sits under the Tools button, which swallows a tap on its centre.
+- runFlow:
+    file: open_tool.yaml
+    env:
+      TOOL_NAME: "Network Proxy"
 - assertVisible:
     id: "addRuleButton"

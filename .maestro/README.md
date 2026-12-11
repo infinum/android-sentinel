@@ -65,18 +65,41 @@ find .maestro/flows .maestro/subflows -name '*.yaml' -print0 | xargs -0 -n1 maes
 
 ### Flows
 
-| Flow | Tags | Needs internet |
-|---|---|---|
-| `mock_rule_returns_body` | smoke, regression | no |
-| `mock_error_status_fails_the_call` | smoke, regression | no |
-| `global_switch_off_bypasses_rules` | regression | no (see below) |
-| `rule_switch_off_bypasses_rule` | regression | no (see below) |
-| `rule_validation` | regression | no |
-| `rule_delete` | regression | no |
-| `rule_persists_after_restart` | regression | no |
-| `body_editor_format` | regression | no |
-| `recent_call_becomes_rule` | regression, network | **yes** |
-| `clear_recent_calls` | regression, network | **yes** |
+One `opens` flow per tool (cold start, open the tool from the sheet, assert a screen element that only that tool has),
+plus journeys for the tools with their own behaviour. All of them work offline except the two marked below.
+
+| Folder | Flow | Tags | Needs internet |
+|---|---|---|---|
+| `annotations` | `opens`, `arm_overlay` | regression | no |
+| `bundlemonitor` | `opens`, `activity_extras_recorded` | regression | no |
+| `certificates` | `opens`, `details` | regression | no |
+| `chucker` | `opens` (setup screen only: the sample has no Chucker interceptor) | regression | no |
+| `collar` | `opens` (empty state only: the sample sends no events) | regression | no |
+| `crashmonitor` | `opens` (empty state only, see below) | smoke, regression | no |
+| `dbinspector` | `opens` | regression | no |
+| `deeplinks` | `opens` | smoke, regression | no |
+| `deeplinks` | `launch_example`, `unhandled_web_link`, `template_variant` | regression | no |
+| `external` | `opens_appinfo` | regression | no |
+| `external` | `opens_googleplay`, `opens_appgallery` | wip | no |
+| `leakcanary` | `opens` | wip | no |
+| `networkemulator` | `opens` | smoke, regression | no |
+| `networkemulator` | `full_failure_rate`, `reset_defaults` | regression | no |
+| `showkase` | `opens` | smoke, regression | no |
+| `timber` | `opens` | smoke, regression | no |
+| `timber` | `tagged_logs_shown`, `untagged_logs_hidden`, `log_file_delete`, `search_filters` | regression | no |
+| `networkproxy` | `mock_rule_returns_body`, `mock_error_status_fails_the_call` | smoke, regression | no |
+| `networkproxy` | `global_switch_off_bypasses_rules`, `rule_switch_off_bypasses_rule` | regression | no (see below) |
+| `networkproxy` | `rule_validation`, `rule_delete`, `rule_persists_after_restart`, `body_editor_format` | regression | no |
+| `networkproxy` | `recent_call_becomes_rule`, `clear_recent_calls` | regression, network | **yes** |
+
+Not covered on purpose:
+
+- **Crash monitor journeys** (an exception is recorded, clear). They need the crash monitor on, which also starts the
+  ANR watchdog because of a bug in `DomainComponent` (the ANR observer follows `notifyExceptions`), and the sample's
+  ANR listener calls `exitProcess`. Add them after that bug is fixed.
+- **Google Play and AppGallery** (`wip`): on an emulator they fall back to an `https://` intent, and with no browser
+  installed the app dies on an uncaught `ActivityNotFoundException`. Use a fixed CI image first.
+- **LeakCanary** (`wip`): it forces a heap dump that can freeze a slow emulator.
 
 Mock rules never reach the network, which is what keeps most flows hermetic. The two "switch off" flows do make a
 real call in their second half. They wait for the call to finish, then assert that the mocked body is **not** shown,
@@ -130,6 +153,19 @@ which holds online (real response) and offline (failure message).
 - **No flow may open the sample's Java screen before using another tool.** `JavaMainActivity` calls
   `Sentinel.watch()` again with a smaller tool set that stays until the next cold start, and its `TimberTool` resets
   the Timber tag filter.
+- **Keep the release sample off the device.** `com.infinum.sentinel.sample` also handles `sentinelsample://`, so the
+  deep-link flows get an "Open with" chooser. Uninstall it, or `adb shell pm disable-user --user 0
+  com.infinum.sentinel.sample`.
+- **`rightOf`, `below` and `above` pick the nearest match, which is not always the row you mean.** The Deep links rows
+  all have a `launchButton`, and `rightOf` a link's text found Product 123's button for the Promo row. Use `index` when
+  the rows are static and the relation is ambiguous.
+- **Tools open in their own task.** `back` from the sample's deep link screen lands on the sample's main screen, not on
+  the tool. Reopen the sheet (`reopen_sentinel`) and the tool before asserting on it.
+- **Bundle monitor has two `BundleActivity` rows** (saved state, empty, and intent extras). Select the row by its type
+  label (`typeView`), not by the class name. The details screen lists only nested bundles, so plain extras are not
+  rows: assert the toolbar subtitle instead.
+- **The Deep links variant editor prefills the path with the template** (`catalog/product/`). Type only the part that
+  replaces the `*`.
 - **Section headers are upper case** in the hierarchy (`USER CERTIFICATES`). Match them with `(?i)`.
 - **The crash and ANR monitors are off by default.** A crash or ANR kills the sample (its handlers call `exitProcess`).
 

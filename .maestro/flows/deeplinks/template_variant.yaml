@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Deep links - a saved variant of a template link is launched and counted
 tags:
-  - wip
+  - regression
 properties:
   junitClassname: e2e.deeplinks
 ---
@@ -17,7 +17,8 @@ properties:
       text: "sentinelsample://catalog/product/\\*"
 - tapOn:
     id: "pathInput"
-- inputText: "/product/42"
+# The path field is prefilled with the template (catalog/product/), so type only the wildcard part.
+- inputText: "42"
 - tapOn:
     id: "addParameterButton"
 - tapOn:
@@ -35,7 +36,13 @@ properties:
 - assertVisible:
     id: "parameters"
     text: "ref = qa"
+# Back leaves the sample's deep link screen for the main screen, not for the tool, so reopen the tool.
 - back
+- runFlow: ../../subflows/reopen_sentinel.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Deep links"
 - assertVisible:
     id: "variantCountView"
     text: "1 variant"

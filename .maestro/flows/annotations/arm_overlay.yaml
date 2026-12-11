@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Annotations - enabling arms the overlay
 tags:
-  - wip
+  - regression
 properties:
   junitClassname: e2e.annotations
 ---

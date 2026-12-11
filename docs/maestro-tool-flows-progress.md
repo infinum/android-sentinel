@@ -2,7 +2,8 @@
 
 Companion to `docs/maestro-tool-flows-plan.md`. A new session can resume from this file alone.
 
-Last updated: 2026-12-11 (status as of the user's request to record what passed once), mid-way through Tier 2 verification. Branch `release/2.1.0`. **Nothing is committed**: `.maestro/` changes and `docs/` are untracked.
+Last updated: 2026-12-11 (second session). Branch `maestro-tool-flows`. Work so far is committed up to `12b356a`. The changes of this
+session are **not committed yet** (see "State of the work tree").
 
 ## Decisions from the user
 
@@ -16,7 +17,7 @@ Last updated: 2026-12-11 (status as of the user's request to record what passed 
   `~/Library/Android/sdk/emulator/emulator -avd Pixel_9_API_35_Android_15_ -memory 3072 -no-snapshot-load -no-boot-anim &`
   (no data wipe). If Android Studio starts it again it will use 1.5 GB again.
 - Maestro 2.0.10. A flow takes about 1 to 3 minutes even at 3 GB.
-- Debug sample installed with `./gradlew :sample:installDebug`. A release sample (`com.infinum.sentinel.sample`) is installed too and also handles `sentinelsample://`, which can show a chooser in the deep-link flows.
+- Debug sample installed with `./gradlew :sample:installDebug`. A release sample (`com.infinum.sentinel.sample`) is installed too and also handles `sentinelsample://`, which shows an "Open with" chooser in the deep-link flows. Disable it before running the deep-link flows: `adb shell pm disable-user --user 0 com.infinum.sentinel.sample` (re-enable with `pm enable`). It was disabled during this session and re-enabled at the end.
 - Scratch helpers (not in the repo, may be gone): `/private/tmp/claude-501/s/646183815691/scratchpad/{run1.sh,rep.sh,go.sh,hier.sh}`. `run1.sh <flows>` runs flows once with a 240 s limit and prints the first failure. `hier.sh` prints a compact `maestro hierarchy`.
 
 ## Findings (use them in the README and the final summary)
@@ -26,6 +27,11 @@ Last updated: 2026-12-11 (status as of the user's request to record what passed 
 3. **The existing `subflows/open_network_proxy.yaml` has the same bug on this emulator** (`tapOn: "Network Proxy"` right after `launch_clean` hits the FAB, `addRuleButton` never shows), so all 10 existing Network Proxy flows start with a broken step. Not changed (outside the plan). Fix is small: use `open_tool` with `TOOL_NAME: "Network Proxy"`. **Needs the user's call, and the existing flows haven't been re-run.**
 4. Hierarchy facts: section headers are upper case in the hierarchy (`USER CERTIFICATES`), so use `(?i)`. Bundle monitor `typeView` shows `ACTIVITY SAVED STATE`, not "Activity Intent extras" as the plan says. `above`/`below`/`rightOf` take the nearest match.
 5. Maestro 2.0.10 gotchas: `direction:` can't take a variable (hence the two branches in `tap_on_main`), and logs are cut off when piped to `head`. Use the exit code.
+
+6. **Deep links:** the variant editor's path field is prefilled with the template (`catalog/product/`), so type `42`, not `/product/42`. `rightOf` on a link's text picked the wrong row's `launchButton` (Promo vs Product 123): use `index: 1`. `back` from the sample's deep link screen lands on the sample's main screen, so the flow reopens the sheet and the tool before asserting the saved variant.
+7. **Bundle monitor:** `BundleActivity` has two rows (ACTIVITY SAVED STATE, empty, and ACTIVITY INTENT EXTRAS). Select by `typeView` text. **Possible product issue, not decided:** `Bundle.sizeTree()` only creates child nodes for values that are themselves `Bundle`s, so the details screen never lists plain extras such as `random_0`. The flow asserts the toolbar subtitle (`BundleActivity ~ \d+ B`) instead.
+8. `timber/search_filters` failed once in the previous session and passed 3 times in a row this session, with no change to the flow. Cause of the first failure unknown (probably timing on the 1.5 GB emulator).
+9. **Flaky once:** `certificates/opens` failed 1 run out of about 20 (3 in the Tier 1 batch, 5 + 8 in loops) and I could not reproduce it. The failure output was not kept. Likely a load race on the user certificate count (`countView` = 2 comes from the sample's asset certificates, parsed asynchronously). Keep an eye on it. If it recurs, move it to `quarantine` with a ticket.
 
 ## Done
 
@@ -39,40 +45,39 @@ Subflows in `.maestro/subflows/` (all pass `maestro check-syntax`):
 | `assert_sheet_open.yaml` | `assertVisible: bottomNavigation`. |
 | `tap_on_main.yaml` | Env `TARGET_ID`, `DIRECTION` (`DOWN` or `UP`). Scroll the sample's main screen to a control and tap it. |
 | `reopen_sentinel.yaml` | From the main screen, scroll up, tap `showSentinel`, assert the sheet. |
+| `open_network_proxy.yaml`, `reopen_network_proxy.yaml` | **Changed this session** (finding 3): now use `open_tool` with `TOOL_NAME: "Network Proxy"`. |
 
-**Tier 1** (`.maestro/flows/<tool>/opens.yaml`, 15 flows). Tags: smoke+regression for networkemulator, timber, showkase, deeplinks, crashmonitor. regression for chucker, collar, dbinspector, certificates, bundlemonitor, annotations, `external/opens_appinfo`. `wip` for leakcanary and `external/opens_googleplay`, `external/opens_appgallery`.
-- **Status: written, each passed at least once, NOT done by the plan's definition.** The `scroll_to_tool` / tap changes came later; only annotations and the three `external/*` flows were re-run on the final version (they pass). `leakcanary/opens` passed once on the 1.5 GB emulator, before those changes.
-- **Not yet done for any Tier 1 flow:** 3 passes in a row on the 3 GB emulator, and the "prove it can fail" check (skip the tap, expect failure at the screen assertion).
+**Proof status, 2026-12-11.** "3x" is three runs in a row on the 3 GB emulator with the release sample disabled. "Negative" is a copy of the flow with its action step removed, which must fail.
 
-**Tier 2 flows written** (first run only, on the final subflows at 3 GB):
+| Flows | 3x | Negative | Tag |
+|---|---|---|---|
+| Tier 1 `opens`: chucker, collar, dbinspector, networkemulator, timber, showkase, deeplinks, certificates, crashmonitor, bundlemonitor, annotations, `external/opens_appinfo` (12) | yes (`certificates/opens` failed 1 of 3 in the batch, then passed 5 + 8 more, see finding 9) | yes (the `open_tool` / tap step removed) | smoke+regression or regression, as in the README |
+| Tier 2 timber: `tagged_logs_shown`, `untagged_logs_hidden`, `log_file_delete`, `search_filters` | yes | yes (`untagged_logs_hidden` negative skips the `generateError` tap, which only proves the logging half, not the filter half) | regression |
+| Tier 2 networkemulator: `full_failure_rate`, `reset_defaults` | yes | yes (`full_failure_rate` negative skips the failure-slider drag and fails at its 100% assertion, before the final outcome) | regression |
+| Tier 2 deeplinks: `launch_example`, `unhandled_web_link`, `template_variant` | yes | yes | regression |
+| Tier 2: `bundlemonitor/activity_extras_recorded`, `annotations/arm_overlay`, `certificates/details` | yes | yes | regression |
 
-| Flow | Result of first run |
-|---|---|
-| `timber/tagged_logs_shown` | pass |
-| `timber/untagged_logs_hidden` | pass |
-| `timber/log_file_delete` | pass |
-| `timber/search_filters` | **FAIL, being diagnosed**: `assertVisible messageView "Some info message"` right after `tapOn: id: search` + `inputText: "info"`. The toolbar has `search` > `search_bar` > `search_button` (desc "Search"). Look at the hierarchy and a screenshot after tapping `search` to see where the typed text goes (the search view may need a second tap, or `inputText` needs focus on an `EditText`). |
-| `networkemulator/full_failure_rate` | **pass once** (126 s). The sliders are **not in the view hierarchy** (no id to select), so the flow drags them by position (`swipe: start: 50%,59% end: 99%,59%` for the fail slider, `50%,41%` for the delay slider), with a comment. The `(?s).*Simulated failure.*` match works. |
-| `networkemulator/reset_defaults` | **pass once** (38 s). Same slider workaround. |
-| `deeplinks/launch_example`, `unhandled_web_link`, `template_variant` | written, **never run**. Uses `rightOf` / `below` on `linkView` to pick the row. Watch for a chooser caused by the installed release sample. |
-| `bundlemonitor/activity_extras_recorded` | written, **never run**. Check the row text and `nameView`. |
-| `annotations/arm_overlay` | written, **never run**. May need an overlay permission. |
-| `certificates/details` | written, **never run**. Taps `titleView` "knobtviker.com", expects toolbar "Certificate" and `sha256View`. |
+**Not proven, by design:** `leakcanary/opens`, `external/opens_googleplay`, `external/opens_appgallery` stay `wip` (plan section 4). The crash-monitor Tier 2 flows are not written (ANR observer bug, plan section 6).
 
-## Tagging of unfinished flows
+**Full run** (`maestro test .maestro/`, 34 flows, `wip` excluded): the 24 new flows passed. The 10 existing Network Proxy flows all failed at `addRuleButton` before the `open_network_proxy` fix (finding 3), after the fix all 10 passed in one run of `maestro test .maestro/flows/networkproxy/` (the full 34-flow suite was not re-run end to end after the fix; it was the new flows and the proxy flows separately).
 
-These Tier 2 flows are tagged `wip` (excluded by `config.yaml`) until they pass: `timber/search_filters`, `deeplinks/launch_example`, `deeplinks/unhandled_web_link`, `deeplinks/template_variant`, `bundlemonitor/activity_extras_recorded`, `annotations/arm_overlay`, `certificates/details`. When one passes 3 times in a row and is proven to fail, change its tag from `wip` to `regression`.
+## State of the work tree
+
+Uncommitted: `.maestro/README.md` (flow table and new rules), the Deep links, Bundle monitor, Annotations, Certificates and Timber `search_filters` flows (tag `wip` to `regression`, plus the fixes from findings 6 and 7), and the two Network Proxy subflows. `pr-review-maestro-tool-flows.md` in the repo root is untracked and not from this work.
 
 ## Still to do
 
-1. Diagnose and fix `timber/search_filters`. Run and fix the 3 Deep links, Bundle monitor, Annotations and Certificates Tier 2 flows (never run). The Network Emulator flows already pass once.
-2. Tier 2 tagging: all `regression`, none `smoke` (plan section 3). Crash monitor Tier 2 stays out (see decisions).
-3. For **every** new flow (Tier 1 and Tier 2): pass 3 times in a row, then prove it can fail by skipping its action step (plan section 7). Keep a list of which were proven.
-4. Decide with the user about the `open_network_proxy` fix (finding 3). If agreed, switch it to `open_tool` and re-run the existing Network Proxy flows.
-5. `.maestro/README.md`: **partly done** (intro, 3 GB RAM note, layout, subflow table, and the rules for tool buttons, empty states, toolbar titles, Java screen, upper-case headers). **Still missing:** the flow table (new flows, tags, offline or not). Original list for reference: flow table, layout, the new subflows, the Java-screen rule (no flow may open the sample's Java screen before using another tool), the empty-state selector rule (`{text: ..., childOf: {id: emptyStateLayout}}`), findings 1 and 2 (why `open_tool` swipes and taps at `10%,30%`), the 3 GB RAM requirement, and a note that the emulator must be started with `-memory 3072` if Android Studio started it with less.
-6. Final check: `find .maestro/flows .maestro/subflows -name '*.yaml' -print0 | xargs -0 -n1 maestro check-syntax`, then one full `maestro test .maestro/` run.
-7. Optional: `disable_sensor_triggers` subflow if shake or proximity opens the sheet unexpectedly (plan section 4). Not needed so far.
-8. Summarise for the user. Tell them: the AppGallery and Google Play flows stay `wip` (plan section 4). The plan's open sample decisions (section 5) are untouched. Say which flows were not proven to fail.
+1. Commit the work tree (nothing from this session is committed). Optionally run the full suite once more end to end.
+2. Decide the open questions below.
+3. Crash monitor Tier 2 flows, after the ANR observer bug (plan section 6) is fixed.
+4. A CI job with an emulator is a separate follow-up (plan section 7).
+5. Plan section 5 (sample changes for Chucker, Collar, DbInspector data flows) is still undecided.
+
+## Open questions for the user
+
+- The `open_network_proxy` / `reopen_network_proxy` change (finding 3) is outside the original plan. It is needed: without it all 10 Network Proxy flows fail on this emulator.
+- Finding 7: should the Bundle monitor details screen list plain extras? Today it never does.
+- Finding 9: keep `certificates/opens` in `regression`, or move it to `quarantine` until the cause of the one failure is known?
 
 ## How to resume
 

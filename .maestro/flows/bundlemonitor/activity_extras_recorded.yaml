@@ -1,7 +1,7 @@
 appId: com.infinum.sentinel.sample.debug
 name: Bundle monitor - the sample's activity extras are recorded
 tags:
-  - wip
+  - regression
 properties:
   junitClassname: e2e.bundlemonitor
 ---
@@ -18,14 +18,20 @@ properties:
     file: ../../subflows/open_tool.yaml
     env:
       TOOL_NAME: "Bundle monitor"
-# MainActivity and Sentinel's own screens have rows too, so scroll to this one.
+# MainActivity and Sentinel's own screens have rows too, and BundleActivity has two rows (saved state, which is
+# empty, and intent extras), so select the row by its type label, not by the class name.
 - scrollUntilVisible:
     element:
-      id: "callClassNameView"
-      text: "BundleActivity"
+      id: "typeView"
+      text: "(?i)activity intent extras"
     direction: DOWN
 - tapOn:
-    id: "callClassNameView"
-    text: "BundleActivity"
+    id: "typeView"
+    text: "(?i)activity intent extras"
+# The details screen lists only nested Bundles (Bundle.sizeTree), so the plain extras (random_0 ...) are not rows.
+# The toolbar subtitle (class name and size) exists only on the details screen. The size changes between runs
+# (random numbers), and the empty saved-state row of BundleActivity is a different, smaller row.
 - assertVisible:
-    id: "nameView"
+    text: "BundleActivity ~ \\d+ B"
+    childOf:
+      id: "toolbar"
