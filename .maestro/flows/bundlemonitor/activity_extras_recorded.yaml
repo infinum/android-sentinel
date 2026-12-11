@@ -1,0 +1,31 @@
+appId: com.infinum.sentinel.sample.debug
+name: Bundle monitor - the sample's activity extras are recorded
+tags:
+  - regression
+properties:
+  junitClassname: e2e.bundlemonitor
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow: ../../subflows/dismiss_sentinel.yaml
+- runFlow:
+    file: ../../subflows/tap_on_main.yaml
+    env:
+      TARGET_ID: "showBundleScreen"
+      DIRECTION: DOWN
+- back
+- runFlow: ../../subflows/reopen_sentinel.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Bundle monitor"
+# MainActivity and Sentinel's own screens have rows too, so scroll to this one.
+- scrollUntilVisible:
+    element:
+      id: "callClassNameView"
+      text: "BundleActivity"
+    direction: DOWN
+- tapOn:
+    id: "callClassNameView"
+    text: "BundleActivity"
+- assertVisible:
+    id: "nameView"

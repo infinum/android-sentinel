@@ -1,0 +1,16 @@
+appId: com.infinum.sentinel.sample.debug
+name: Showkase - browser opens and shows a component group
+tags:
+  - smoke regression
+properties:
+  junitClassname: e2e.showkase
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Showkase"
+# Guards the Showkase browser crash fixed in 851d730 (missing material-icons-core). The browser exposes no ids.
+- assertVisible: "Buttons.*"
+- tapOn: "Buttons.*"
+- assertVisible: "Primary button"

@@ -1,0 +1,16 @@
+appId: com.infinum.sentinel.sample.debug
+name: Crash monitor - opens with no crashes
+tags:
+  - smoke regression
+properties:
+  junitClassname: e2e.crashmonitor
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Crash monitor"
+- assertVisible:
+    text: "No crashes detected."
+    childOf:
+      id: "emptyStateLayout"

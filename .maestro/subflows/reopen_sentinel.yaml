@@ -1,0 +1,11 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# From the sample's main screen, possibly scrolled down: opens Sentinel's sheet again.
+- scrollUntilVisible:
+    element:
+      id: "showSentinel"
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: "showSentinel"
+- runFlow: assert_sheet_open.yaml

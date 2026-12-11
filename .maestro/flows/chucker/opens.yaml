@@ -1,0 +1,15 @@
+appId: com.infinum.sentinel.sample.debug
+name: Chucker - opens its setup screen
+tags:
+  - regression
+properties:
+  junitClassname: e2e.chucker
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Network"
+- assertVisible:
+    id: "tutorialTitle"
+    text: "Setup"

@@ -1,0 +1,23 @@
+appId: com.infinum.sentinel.sample.debug
+name: Deep links - launching an example link opens the sample with its parameters
+tags:
+  - regression
+properties:
+  junitClassname: e2e.deeplinks
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Deep links"
+- tapOn:
+    id: "launchButton"
+    rightOf:
+      id: "linkView"
+      text: "sentinelsample://catalog/product/123\\?ref=sentinel"
+- assertVisible:
+    id: "link"
+    text: "sentinelsample://catalog/product/123\\?ref=sentinel"
+- assertVisible:
+    id: "parameters"
+    text: "ref = sentinel"

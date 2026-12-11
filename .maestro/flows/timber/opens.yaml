@@ -1,0 +1,20 @@
+appId: com.infinum.sentinel.sample.debug
+name: Timber - opens an empty logger
+tags:
+  - smoke regression
+properties:
+  junitClassname: e2e.timber
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Logger"
+- assertVisible:
+    text: "Logger"
+    childOf:
+      id: "toolbar"
+- assertVisible:
+    text: "No new logs collected."
+    childOf:
+      id: "emptyStateLayout"

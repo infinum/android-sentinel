@@ -1,0 +1,21 @@
+appId: com.infinum.sentinel.sample.debug
+name: Deep links - a link the app doesn't handle shows a message
+tags:
+  - regression
+properties:
+  junitClassname: e2e.deeplinks
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Deep links"
+- tapOn:
+    id: "launchButton"
+    rightOf:
+      id: "linkView"
+      text: "https://example.org/promo.*"
+- tapOn: "Open in this app"
+- assertVisible:
+    id: "snackbar_text"
+    text: "This app doesn't handle this link."

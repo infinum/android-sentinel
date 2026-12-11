@@ -1,0 +1,17 @@
+appId: com.infinum.sentinel.sample.debug
+name: LeakCanary - opens its leaks screen
+tags:
+  - wip
+properties:
+  junitClassname: e2e.leakcanary
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Memory"
+# LeakCanary forces a heap dump, which pauses the app. Don't assert analysis results.
+- extendedWaitUntil:
+    visible:
+      id: "leak_canary_navigation_button_leaks"
+    timeout: 60000
