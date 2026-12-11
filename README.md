@@ -595,6 +595,20 @@ create a new module and set it up like the ones already provided. Then create a 
 
 We appreciate your interest and look forward to your contributions.
 
+### Before a release
+
+Run the [Maestro flows](.maestro/README.md) against the `sample` app and check that there are no regressions before
+publishing a new version:
+
+```bash
+./gradlew :sample:installDebug
+maestro test .maestro/
+```
+
+Fix or explain every failing flow before releasing. Flows tagged `wip` or `quarantine` are excluded by default.
+The [Maestro README](.maestro/README.md) lists the requirements (emulator setup, Maestro version) and how to read
+failures.
+
 ## License
 
 ```
