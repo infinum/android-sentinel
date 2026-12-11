@@ -1,16 +1,24 @@
 Change Log
 ==========
 
-## Unreleased
+## Version 2.1.0
 
-* New Sentinel tool: Deep links tool (`tool-deeplinks`) - for listing the deep links an app declares and launching them with custom query parameters
-* Fix Sentinel lists ignoring taps after an overscroll
-* Fix the shake trigger never opening Sentinel on devices where another app reads the accelerometer fast
-* Make the shake trigger a little more sensitive (11 m/s² instead of 13 m/s²)
-* Fix a single bump opening Sentinel right after the shake trigger starts listening
+_2026-12-13_
+
 * New Sentinel tool: `AnnotationsTool` - attach notes to elements on the running app and copy
   them to the clipboard as JSON, or send them anywhere with a custom `AnnotationExporter`.
   Supports both Views and Compose.
+* New Sentinel tool: Deep links tool (`tool-deeplinks`) - for listing the deep links an app declares and launching them with custom query parameters
+* New Sentinel tool: Network Proxy tool (OkHttp) (`tool-networkproxy-okhttp`) - for modifying or mocking API responses from inside the app
+* New Sentinel tool: Showkase tool (`tool-showkase`) - for opening the Airbnb Showkase component browser
+* Fix Sentinel lists ignoring taps after an overscroll
+* Fix the shake trigger never opening Sentinel on devices where another app reads the accelerometer fast
+* Make the shake trigger a little more sensitive (11 m/s² instead of 13 m/s²)
+* Bump compileSdk and targetSdk to 37
+* Bump AGP to 9.5.1 and Kotlin to 2.4.21
+  * Apps using Sentinel now need Kotlin 2.3 or newer and compileSdk 37
+* Bump JVM toolchain to 11
+* Bump dependencies to latest stable versions
 
 ## Version 2.0.0
 

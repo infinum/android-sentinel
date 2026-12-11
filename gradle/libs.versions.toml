@@ -39,7 +39,7 @@ recycler = "1.4.0"
 robolectricShadow = "4.18"
 room = "2.8.5"
 roomTest = "2.8.5"
-sentinel = "2.0.0"
+sentinel = "2.1.0"
 showkase = "1.0.5"
 startup = "1.2.0"
 timber = "5.0.1"
@@ -119,6 +119,7 @@ collar = { module = "com.infinum.collar:collar-ui", version.ref = "collar" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-runtime = { module = "androidx.compose.runtime:runtime" }
 compose-material = { module = "androidx.compose.material:material" }
+compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
