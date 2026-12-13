@@ -59,6 +59,10 @@ android {
 
     testOptions {
         animationsDisabled = true
+        unitTests {
+            // Compose Preview tooling needs compiled resources to resolve layouts and theme attributes.
+            isIncludeAndroidResources = true
+        }
     }
 
     buildFeatures {

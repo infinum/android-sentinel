@@ -53,10 +53,17 @@ android {
         compose = true
     }
 
+    testOptions {
+        unitTests {
+            // Compose Preview tooling needs compiled resources to resolve layouts and theme attributes.
+            isIncludeAndroidResources = true
+        }
+    }
+
     kotlin {
         jvmToolchain(11)
     }
-    
+
     java {
         toolchain {
             languageVersion.set(JavaLanguageVersion.of(11))
