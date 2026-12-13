@@ -259,9 +259,13 @@ annotation processor has to run over your own sources. The short version:
 debugImplementation   "com.infinum.sentinel:tool-showkase:$sentinelVersion"
 releaseImplementation "com.infinum.sentinel:tool-showkase-no-op:$sentinelVersion"
 debugImplementation   "com.airbnb.android:showkase:1.0.5"
-debugImplementation   "androidx.compose.material:material-icons-core"
+debugImplementation   "androidx.compose.material:material-icons-core" // version comes from your Compose BOM
 kspDebug              "com.airbnb.android:showkase-processor:1.0.5"
 ```
+
+`material-icons-core` has no version in the snippet on purpose: it is managed by the Compose BOM, so
+apply the BOM (`implementation platform("androidx.compose:compose-bom:<version>")`) in your app. If you
+don't use a BOM, give the dependency an explicit version instead.
 
 Use a variant-scoped `ksp` configuration such as `kspDebug`, never the project-wide `ksp`
 configuration: that one applies the processor to every variant, production included.
