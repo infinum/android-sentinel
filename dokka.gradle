@@ -2,6 +2,14 @@
 // Applied to modules to configure documentation generation
 apply plugin: 'org.jetbrains.dokka'
 
+// Packages left out of the generated docs. verifyJavadoc skips them too, so keep a single list.
+def suppressedPackages = [
+    "com\\.infinum\\.sentinel\\.extensions.*",
+    "com\\.infinum\\.sentinel\\.ui\\.shared\\.edgetreatment.*",
+    "com\\.infinum\\.sentinel\\.ui\\.shared.*",
+    "com\\.infinum\\.sentinel\\.sample.*",
+]
+
 dokka {
     dokkaPublications.html {
         outputDirectory = layout.buildDirectory.dir("javadoc")
@@ -24,21 +32,11 @@ dokka {
 
             jdkVersion = 8
 
-            perPackageOption {
-                matchingRegex = "com\\.infinum\\.sentinel\\.extensions.*"
-                suppress = true
-            }
-            perPackageOption {
-                matchingRegex = "com\\.infinum\\.sentinel\\.ui\\.shared\\.edgetreatment.*"
-                suppress = true
-            }
-            perPackageOption {
-                matchingRegex = "com\\.infinum\\.sentinel\\.ui\\.shared.*"
-                suppress = true
-            }
-            perPackageOption {
-                matchingRegex = "com\\.infinum\\.sentinel\\.sample.*"
-                suppress = true
+            suppressedPackages.each { pattern ->
+                perPackageOption {
+                    matchingRegex = pattern
+                    suppress = true
+                }
             }
         }
     }
@@ -53,5 +51,73 @@ pluginManager.withPlugin("com.android.library") {
         dokka.dokkaSourceSets.named("main") {
             classpath.from(variant.compileClasspath)
         }
+    }
+}
+
+// Fails when the published javadoc jar is missing a page for a public class in the committed API dump,
+// for example an empty jar when Dokka finds no sources. Publishing depends on it, like on apiCheck.
+pluginManager.withPlugin("com.vanniktech.maven.publish") {
+    // Generated ViewBinding classes are Java, which Dokka doesn't document. Nested classes, Kotlin file facades
+    // and BuildConfig are skipped by name below.
+    def skippedPackages = suppressedPackages + [".*\\.databinding"]
+    def apiFile = layout.projectDirectory.file("api/${project.name}.api").asFile
+    def moduleName = project.name
+
+    def verifyJavadoc = tasks.register("verifyJavadoc") {
+        group = "verification"
+        description = "Checks that the javadoc jar of ${moduleName} documents every public class in its API dump"
+
+        // The task's outputs are the jar. Passing the task also makes this one depend on it.
+        def jarFiles = files(tasks.named("dokkaJavadocJar"))
+        // files() rather than file(), so a missing dump reaches the clearer error below
+        inputs.files(apiFile)
+        inputs.files(jarFiles)
+
+        doLast {
+            if (!apiFile.exists()) {
+                throw new GradleException("${moduleName}: ${apiFile} is missing, run ./gradlew :${moduleName}:apiDump")
+            }
+
+            def jarFile = jarFiles.files.find { it.name.endsWith(".jar") }
+            if (jarFile == null) {
+                throw new GradleException("${moduleName}: dokkaJavadocJar produced no jar")
+            }
+            def pages = new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+                zip.entries().collect { it.name }.toSet()
+            }
+            def classDeclaration = ~/^public (?:abstract |final |open |synthetic )*(?:interface )?(?:annotation )?class (\S+)/
+
+            def expected = apiFile.readLines().findResults { line ->
+                def match = line =~ classDeclaration
+                if (!match.find()) return null
+                def binaryName = match.group(1)
+                def packageName = binaryName.contains("/") ? binaryName.substring(0, binaryName.lastIndexOf("/")).replace("/", ".") : ""
+                def className = binaryName.substring(binaryName.lastIndexOf("/") + 1)
+                def skipped = className.contains('$') || className.endsWith("Kt") || className == "BuildConfig" ||
+                    skippedPackages.any { packageName ==~ it }
+                skipped ? null : [packageName, className]
+            }
+            if (expected.isEmpty()) {
+                throw new GradleException("${moduleName}: found no documentable public classes in ${apiFile.name}")
+            }
+
+            // Dokka writes com.example.FooBar to <module>/com.example/-foo-bar/index.html
+            def missing = expected.findAll { packageName, className ->
+                def page = "/${packageName}/${className.replaceAll(/[A-Z]/) { "-" + it.toLowerCase() }}/index.html"
+                !pages.any { it.endsWith(page) }
+            }.collect { packageName, className -> "${packageName}.${className}" }
+
+            if (!missing.isEmpty()) {
+                throw new GradleException(
+                    "${moduleName}: the javadoc jar has no page for ${missing.size()} of ${expected.size()} public classes:\n" +
+                        missing.collect { "  - ${it}" }.join("\n")
+                )
+            }
+            logger.lifecycle("${moduleName}: javadoc documents every public class (${expected.size()})")
+        }
+    }
+
+    tasks.matching { it.name.startsWith("publish") }.configureEach {
+        dependsOn(verifyJavadoc)
     }
 }

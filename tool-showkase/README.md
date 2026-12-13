@@ -19,6 +19,11 @@ dependencies {
     // The browser runtime. It carries the whole Compose stack, so keep it out of release.
     debugImplementation   "com.airbnb.android:showkase:x.x.x"
 
+    // The browser draws `Icons.Filled`, and the Material icons are no longer a transitive
+    // dependency of `androidx.compose.material:material` (1.12+). Add them yourself, with the
+    // version managed by your Compose BOM, or the browser crashes when it opens.
+    debugImplementation   "androidx.compose.material:material-icons-core"
+
     // The processor. Use a variant-scoped configuration, never the project-wide `ksp`,
     // and keep it on the same version as the runtime above.
     kspDebug              "com.airbnb.android:showkase-processor:x.x.x"
@@ -77,6 +82,10 @@ No extra configuration is needed: `tool-showkase` ships consumer keep rules
 Showkase resolves by name.
 
 ## Troubleshooting
+
+**The app crashes a few seconds after the browser opens with
+`NoClassDefFoundError: androidx/compose/material/icons/Icons$Filled`.** The variant is missing
+`androidx.compose.material:material-icons-core`. Add it next to `com.airbnb.android:showkase`.
 
 **Tapping the tool does nothing.** Check logcat under the `Sentinel` tag. The variant has
 `tool-showkase` but is missing `com.airbnb.android:showkase`.

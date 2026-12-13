@@ -48,7 +48,7 @@ The project is organized in the following modules:
 ## Requirements
 
 This plugin has been written in Kotlin but works both inside Kotlin and Java projects. Minimum
-required API level to use _Sentinel_ is *24*.
+required API level to use _Sentinel_ is *24*. Apps need Kotlin 2.3 or newer and compileSdk 37.
 _Sentinel_ is built with and for AndroidX projects.
 
 ## Usage
@@ -84,7 +84,7 @@ Then add the following dependencies in your app `build.gradle` or `build.gradle.
     If format of version definition is changed, make sure to update `generateReadme` task
 -->
 ```groovy
-def sentinelVersion = "2.0.0"
+def sentinelVersion = "2.1.0"
 debugImplementation "com.infinum.sentinel:sentinel:$sentinelVersion"
 releaseImplementation "com.infinum.sentinel:sentinel-no-op:$sentinelVersion"
 ```
@@ -92,7 +92,7 @@ releaseImplementation "com.infinum.sentinel:sentinel-no-op:$sentinelVersion"
 **KotlinDSL**
 
 ```kotlin
-val sentinelVersion = "2.0.0"
+val sentinelVersion = "2.1.0"
 debugImplementation("com.infinum.sentinel:sentinel:$sentinelVersion")
 releaseImplementation("com.infinum.sentinel:sentinel-no-op:$sentinelVersion")
 ```
@@ -259,8 +259,13 @@ annotation processor has to run over your own sources. The short version:
 debugImplementation   "com.infinum.sentinel:tool-showkase:$sentinelVersion"
 releaseImplementation "com.infinum.sentinel:tool-showkase-no-op:$sentinelVersion"
 debugImplementation   "com.airbnb.android:showkase:1.0.5"
+debugImplementation   "androidx.compose.material:material-icons-core" // version comes from your Compose BOM
 kspDebug              "com.airbnb.android:showkase-processor:1.0.5"
 ```
+
+`material-icons-core` has no version in the snippet on purpose: it is managed by the Compose BOM, so
+apply the BOM (`implementation platform("androidx.compose:compose-bom:<version>")`) in your app. If you
+don't use a BOM, give the dependency an explicit version instead.
 
 Use a variant-scoped `ksp` configuration such as `kspDebug`, never the project-wide `ksp`
 configuration: that one applies the processor to every variant, production included.

@@ -53,3 +53,32 @@ jobs:
         run: ./gradlew detektAll
       - name: Stop Gradle
         run: ./gradlew --stop
+
+  javadoc:
+    name: Javadoc
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: 17.0.21+9
+      - name: Save Gradle Caches
+        uses: actions/cache@v6
+        with:
+          path: ~/.gradle/caches/
+          key: gradle-caches-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-caches-${{ runner.os }}-
+      # Tool modules depend on the core's catalog version, which isn't on Maven Central until the release,
+      # so publish the core to Maven Local first. Signing is off because nothing leaves the runner.
+      - name: Publish core to Maven Local
+        run: >-
+          ./gradlew :sentinel:publishMavenPublicationToMavenLocal :sentinel-no-op:publishMavenPublicationToMavenLocal
+          -PsignAllPublications=false
+      - name: Verify javadoc
+        run: ./gradlew verifyJavadoc
+      - name: Stop Gradle
+        run: ./gradlew --stop
