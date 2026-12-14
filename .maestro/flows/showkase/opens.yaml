@@ -1,7 +1,8 @@
 appId: com.infinum.sentinel.sample.debug
 name: Showkase - browser opens and shows a component group
 tags:
-  - smoke regression
+  - smoke
+  - regression
 properties:
   junitClassname: e2e.showkase
 ---

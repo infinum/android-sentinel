@@ -1,7 +1,8 @@
 appId: com.infinum.sentinel.sample.debug
 name: Timber - opens an empty logger
 tags:
-  - smoke regression
+  - smoke
+  - regression
 properties:
   junitClassname: e2e.timber
 ---

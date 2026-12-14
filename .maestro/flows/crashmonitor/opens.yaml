@@ -1,7 +1,8 @@
 appId: com.infinum.sentinel.sample.debug
 name: Crash monitor - opens with no crashes
 tags:
-  - smoke regression
+  - smoke
+  - regression
 properties:
   junitClassname: e2e.crashmonitor
 ---
