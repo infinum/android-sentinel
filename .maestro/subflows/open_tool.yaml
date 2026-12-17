@@ -1,0 +1,15 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# From the open Sentinel sheet (Tools tab): scrolls the tool list until the button is in view, then taps it.
+# Env: TOOL_NAME, the exact button text ("Network", not "Network (Chucker)").
+# Flows that need to look at the button before tapping it use scroll_to_tool and tap it themselves.
+- runFlow:
+    file: scroll_to_tool.yaml
+    env:
+      TOOL_NAME: ${TOOL_NAME}
+# Tap the left part of the row's upper half: the centre of a row near the bottom can be under the Tools button (fab),
+# and the lower part under the bottom bar.
+- tapOn:
+    id: "buttonView"
+    text: ${TOOL_NAME}
+    point: 10%,30%
