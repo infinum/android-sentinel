@@ -12,6 +12,7 @@ import com.infinum.sentinel.domain.certificate.monitor.models.CertificateMonitor
 import com.infinum.sentinel.domain.crash.monitor.models.CrashMonitorParameters
 import com.infinum.sentinel.domain.formats.models.FormatsParameters
 import com.infinum.sentinel.domain.triggers.models.TriggerParameters
+import com.infinum.sentinel.extensions.applyTo
 import com.infinum.sentinel.ui.certificates.observer.CertificatesObserver
 import com.infinum.sentinel.ui.certificates.observer.SentinelWorkManager
 import com.infinum.sentinel.ui.crash.anr.SentinelAnrObserver
@@ -118,16 +119,7 @@ internal class SettingsViewModel(
                         entity = entity,
                     ),
                 )
-                if (entity.notifyExceptions) {
-                    exceptionHandler.start()
-                } else {
-                    exceptionHandler.stop()
-                }
-                if (entity.notifyAnrs) {
-                    anrObserver.start()
-                } else {
-                    anrObserver.stop()
-                }
+                entity.applyTo(exceptionHandler, anrObserver)
             }
             if (isAtLeastSomeCrashOptionChecked(entity)) {
                 emitEvent(SettingsEvent.PermissionsCheck)

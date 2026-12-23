@@ -40,6 +40,7 @@ import com.infinum.sentinel.domain.formatters.Formatters
 import com.infinum.sentinel.domain.preference.PreferenceRepository
 import com.infinum.sentinel.domain.triggers.TriggersRepository
 import com.infinum.sentinel.domain.triggers.models.TriggerParameters
+import com.infinum.sentinel.extensions.applyTo
 import com.infinum.sentinel.extensions.enableAirplaneModeOnTrigger
 import com.infinum.sentinel.extensions.enableForegroundTrigger
 import com.infinum.sentinel.extensions.enableProximityTrigger
@@ -226,16 +227,7 @@ internal abstract class DomainComponent(
         scope.launch {
             withContext(Dispatchers.IO) {
                 val entity = crashMonitor.load(CrashMonitorParameters()).first()
-                if (entity.notifyExceptions) {
-                    sentinelExceptionHandler.start()
-                } else {
-                    sentinelExceptionHandler.stop()
-                }
-                if (entity.notifyExceptions) {
-                    sentinelAnrObserver.start()
-                } else {
-                    sentinelAnrObserver.stop()
-                }
+                entity.applyTo(sentinelExceptionHandler, sentinelAnrObserver)
             }
         }
     }
