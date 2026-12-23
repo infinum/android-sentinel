@@ -96,12 +96,8 @@ internal class CrashDetailsFragment :
                                 ?.name
                         }
                     stackTraceView.text =
-                        "${state.value.data.exception?.name}: ${state.value.data.exception?.message}"
-                            .plus(
-                                state.value.data.exception
-                                    ?.stackTrace
-                                    ?.joinToString { "\n\t\t\t at $it" },
-                            )
+                        state.value.data.exception
+                            ?.asPrint()
 
                     if (state.value.data.exception
                             ?.isANRException == true
