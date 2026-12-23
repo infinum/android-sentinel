@@ -20,7 +20,8 @@ properties:
     clearState: false
 # Same cold start wait as launch_clean
 - extendedWaitUntil:
-    visible: "Network Proxy"
+    visible:
+      id: "buttonView"
     timeout: 60000
 - runFlow: ../../subflows/open_network_proxy.yaml
 - assertVisible:

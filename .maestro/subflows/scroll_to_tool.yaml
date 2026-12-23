@@ -1,0 +1,62 @@
+appId: com.infinum.sentinel.sample.debug
+---
+# From the open Sentinel sheet (Tools tab): scrolls the tool list until the button is in view. Does not tap it.
+# Env: TOOL_NAME, the exact button text ("Network", not "Network (Chucker)").
+#
+# Why it swipes instead of using scrollUntilVisible: that command swipes from the screen center, which is the
+# sheet header, so the list never moves. Swiping from the list itself does.
+# Why `above: fab`: the list runs under the bottom bar and its Tools button (id fab). `above` compares top edges, so it
+# only guarantees the row starts above the button. The tap itself aims at the left part of the row (see open_tool).
+# The list can be scrolled either way when this runs (after `back` from a tool it keeps its position), so look
+# towards the top first (fast), then work down towards the bottom (slow).
+- runFlow:
+    when:
+      notVisible:
+        id: "buttonView"
+        text: ${TOOL_NAME}
+        above:
+          id: "fab"
+    commands:
+      - repeat:
+          while:
+            notVisible:
+              id: "buttonView"
+              text: ${TOOL_NAME}
+              above:
+                id: "fab"
+          times: 3
+          commands:
+            - swipe:
+                from:
+                  id: "nestedScrollView"
+                direction: DOWN
+            - waitForAnimationToEnd:
+                timeout: 3000
+- runFlow:
+    when:
+      notVisible:
+        id: "buttonView"
+        text: ${TOOL_NAME}
+        above:
+          id: "fab"
+    commands:
+      - repeat:
+          while:
+            notVisible:
+              id: "buttonView"
+              text: ${TOOL_NAME}
+              above:
+                id: "fab"
+          times: 10
+          commands:
+            # A swipe from the list itself flings it from one end to the other, which skips the items in the middle
+            # (AppGallery and Google Play). Short swipes inside the sheet's list area move it a few rows at a time.
+            # Percentages, not points: the list sits between ~55% and ~88% of the screen height.
+            - swipe:
+                start: 50%,80%
+                end: 50%,68%
+                duration: 600
+            # The list keeps flinging after the swipe. Check the row's position only once it has stopped,
+            # otherwise it can slide under the Tools button between the check and the tap.
+            - waitForAnimationToEnd:
+                timeout: 3000

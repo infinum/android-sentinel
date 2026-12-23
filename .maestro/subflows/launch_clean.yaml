@@ -4,6 +4,8 @@ appId: com.infinum.sentinel.sample.debug
 # A cold start with cleared data can take longer than the default wait on a slow emulator.
 - launchApp:
     clearState: true
+# Any tool button will do: waiting for a named one breaks every flow once that row is out of view.
 - extendedWaitUntil:
-    visible: "Network Proxy"
+    visible:
+      id: "buttonView"
     timeout: 60000

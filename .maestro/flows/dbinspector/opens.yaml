@@ -1,0 +1,18 @@
+appId: com.infinum.sentinel.sample.debug
+name: DbInspector - lists Sentinel's database
+tags:
+  - regression
+properties:
+  junitClassname: e2e.dbinspector
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Database"
+- assertVisible:
+    id: "importButton"
+# The name follows LibraryComponents.DATABASE_VERSION. WorkManager has its own database, so there can be more rows.
+- assertVisible:
+    id: "name"
+    text: "sentinel_com_infinum_sentinel_sample_debug_v\\d+.*"
