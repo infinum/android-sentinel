@@ -13,11 +13,9 @@ internal abstract class BroadcastReceiverTrigger(
             broadcastReceiver.receiver,
             broadcastReceiver.filter,
         )
-        this.active = false
     }
 
     override fun stop() {
         context.unregisterReceiver(broadcastReceiver.receiver)
-        this.active = false
     }
 }
