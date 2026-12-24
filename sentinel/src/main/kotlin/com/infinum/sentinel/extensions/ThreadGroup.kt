@@ -6,7 +6,8 @@ internal fun ThreadGroup?.asThreadGroupData(): ThreadGroupData? =
     this?.let {
         ThreadGroupData(
             name = it.name,
-            parent = it.parent.name,
+            // The root "system" group has no parent
+            parent = it.parent?.name,
             activeCount = it.activeCount(),
         )
     }

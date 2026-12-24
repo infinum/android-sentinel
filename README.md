@@ -518,6 +518,8 @@ Sentinel.setAnrListener { exception ->
 }
 ```
 
+Pass `null` to `setExceptionHandler` to go back to the handler that was installed before _Sentinel_.
+
 ### Bundle monitor
 
 _Sentinel_ monitors Bundle objects passed around the application mostly for size limit of 500kB,
