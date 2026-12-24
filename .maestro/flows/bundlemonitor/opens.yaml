@@ -1,0 +1,19 @@
+appId: com.infinum.sentinel.sample.debug
+name: Bundle monitor - opens with recorded bundles
+tags:
+  - regression
+properties:
+  junitClassname: e2e.bundlemonitor
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Bundle monitor"
+- assertVisible:
+    text: "Bundle monitor"
+    childOf:
+      id: "toolbar"
+# In debug, Sentinel records its own bundles, so the list is never empty.
+- assertVisible:
+    id: "callClassNameView"

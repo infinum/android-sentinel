@@ -1,8 +1,9 @@
 # Maestro regression flows
 
 End-to-end flows for the sample app, written with [Maestro](https://maestro.dev). They run unattended and
-check behaviour through the real UI. Today they cover the **Network Proxy** tool
-(`tool-networkproxy-okhttp`); put flows for other tools in their own folder under `flows/`.
+check behaviour through the real UI. They cover every tool the sample registers: one `opens` flow per tool, plus
+journeys for the tools with their own behaviour (Network Proxy, Timber, Network Emulator, Deep links, Bundle monitor,
+Annotations, Certificates). Put flows for a tool in its own folder under `flows/`.
 
 ## What you need on a machine
 
@@ -11,7 +12,7 @@ check behaviour through the real UI. Today they cover the **Network Proxy** tool
 | JDK 17+ | Maestro needs it. |
 | Android SDK | `adb` and the emulator on your `PATH` (or `ANDROID_HOME` set). |
 | Maestro | Written and run with **2.0.10**. Pin one version in CI and upgrade it in its own PR. Newer releases read the `properties: junitClassname` entry for JUnit grouping, older ones may ignore it. |
-| An emulator or device | API 35, **system locale en-US**, light mode, font scale 1.0, **at least 3 GB RAM**. With 1.5 GB the emulator swaps heavily and you get ANR dialogs and flaky timeouts. |
+| An emulator or device | API 35, **system locale en-US**, light mode, font scale 1.0, **at least 3 GB RAM**. With 1.5 GB the emulator swaps heavily and you get ANR dialogs, `device offline` errors and flaky timeouts. Android Studio can start an AVD with less RAM than its config says: check `adb shell dumpsys meminfo \| grep 'Total RAM'`, or start it yourself with `emulator -avd <name> -memory 3072`. |
 | Internet | Only for flows tagged `network`: the sample calls `https://httpbin.org/get`. |
 
 The flows select text (for example `"Network Proxy"`, `"Path must start with /"`), so the device language has to
@@ -56,24 +57,49 @@ find .maestro/flows .maestro/subflows -name '*.yaml' -print0 | xargs -0 -n1 maes
 ```
 .maestro/
   config.yaml                  workspace config: which flows run, excluded tags, animations off
-  flows/networkproxy/          one user journey per file
+  flows/<tool>/                one user journey per file (annotations, bundlemonitor, certificates,
+                               chucker, collar, crashmonitor, dbinspector, deeplinks, external, leakcanary,
+                               networkemulator, networkproxy, showkase, timber)
   subflows/                    reusable steps, never run on their own
 ```
 
 ### Flows
 
-| Flow | Tags | Needs internet |
-|---|---|---|
-| `mock_rule_returns_body` | smoke, regression | no |
-| `mock_error_status_fails_the_call` | smoke, regression | no |
-| `global_switch_off_bypasses_rules` | regression | no (see below) |
-| `rule_switch_off_bypasses_rule` | regression | no (see below) |
-| `rule_validation` | regression | no |
-| `rule_delete` | regression | no |
-| `rule_persists_after_restart` | regression | no |
-| `body_editor_format` | regression | no |
-| `recent_call_becomes_rule` | regression, network | **yes** |
-| `clear_recent_calls` | regression, network | **yes** |
+One `opens` flow per tool (cold start, open the tool from the sheet, assert a screen element that only that tool has),
+plus journeys for the tools with their own behaviour. All of them work offline except the two marked below.
+
+| Folder | Flow | Tags | Needs internet |
+|---|---|---|---|
+| `annotations` | `opens`, `arm_overlay` | regression | no |
+| `bundlemonitor` | `opens`, `activity_extras_recorded` | regression | no |
+| `certificates` | `opens`, `details` | regression | no |
+| `chucker` | `opens` (setup screen only: the sample has no Chucker interceptor) | regression | no |
+| `collar` | `opens` (empty state only: the sample sends no events) | regression | no |
+| `crashmonitor` | `opens` (empty state only, see below) | smoke, regression | no |
+| `dbinspector` | `opens` | regression | no |
+| `deeplinks` | `opens` | smoke, regression | no |
+| `deeplinks` | `launch_example`, `unhandled_web_link`, `template_variant` | regression | no |
+| `external` | `opens_appinfo` | regression | no |
+| `external` | `opens_googleplay`, `opens_appgallery` | wip | no |
+| `leakcanary` | `opens` | wip | no |
+| `networkemulator` | `opens` | smoke, regression | no |
+| `networkemulator` | `full_failure_rate`, `reset_defaults` | regression | no |
+| `showkase` | `opens` | smoke, regression | no |
+| `timber` | `opens` | smoke, regression | no |
+| `timber` | `tagged_logs_shown`, `untagged_logs_hidden`, `log_file_delete`, `search_filters` | regression | no |
+| `networkproxy` | `mock_rule_returns_body`, `mock_error_status_fails_the_call` | smoke, regression | no |
+| `networkproxy` | `global_switch_off_bypasses_rules`, `rule_switch_off_bypasses_rule` | regression | no (see below) |
+| `networkproxy` | `rule_validation`, `rule_delete`, `rule_persists_after_restart`, `body_editor_format` | regression | no |
+| `networkproxy` | `recent_call_becomes_rule`, `clear_recent_calls` | regression, network | **yes** |
+
+Not covered on purpose:
+
+- **Crash monitor journeys** (an exception is recorded, clear). They need the crash monitor on, which also starts the
+  ANR watchdog because of a bug in `DomainComponent` (the ANR observer follows `notifyExceptions`), and the sample's
+  ANR listener calls `exitProcess`. Add them after that bug is fixed.
+- **Google Play and AppGallery** (`wip`): on an emulator they fall back to an `https://` intent, and with no browser
+  installed the app dies on an uncaught `ActivityNotFoundException`. Use a fixed CI image first.
+- **LeakCanary** (`wip`): it forces a heap dump that can freeze a slow emulator.
 
 Mock rules never reach the network, which is what keeps most flows hermetic. The two "switch off" flows do make a
 real call in their second half. They wait for the call to finish, then assert that the mocked body is **not** shown,
@@ -86,6 +112,12 @@ which holds online (real response) and offline (failure message).
 | `launch_clean` | Cold start with cleared data, waits for Sentinel's sheet. |
 | `open_network_proxy` | From the open sheet, opens Network Proxy. |
 | `reopen_network_proxy` | From the sample's main screen (scrolls up if needed), opens the sheet, then Network Proxy. |
+| `open_tool` | From the open sheet, scrolls the tool list to `TOOL_NAME` (the exact button text, e.g. `Network`) and taps it. |
+| `scroll_to_tool` | The scrolling half of `open_tool`, for flows that look at the button before tapping it (the app-leaving tools). |
+| `assert_sheet_open` | Asserts the sheet is open (`bottomNavigation`). Don't use the "Sentinel" title: many screens have it. |
+| `launch_warm` | `launchApp` without clearing data, then waits for the sheet. |
+| `tap_on_main` | On the sample's main screen: scrolls to `TARGET_ID` (`DIRECTION` = `DOWN` or `UP`) and taps it. |
+| `reopen_sentinel` | From the main screen (maybe scrolled down), opens the sheet again. |
 | `dismiss_sentinel` | Closes the sheet to reach the sample's main screen. |
 | `close_sentinel` | From the proxy list, goes back to the sample's main screen. |
 | `enable_proxy` | Switches the proxy on and asserts it is on. |
@@ -108,6 +140,34 @@ which holds online (real response) and offline (failure message).
   through `format_body`.
 - **`text:` is a regex, but an exact match also passes.** Paths with `*` (for example `/persist/*`) are written as
   is, which is also how `add_mock_rule` passes `RULE_PATH` to its assertion.
+
+- **Tool buttons all have the id `buttonView`.** Select one by id plus text, or just call `open_tool`. The tool list is
+  inside a 460dp sheet and the bottom bar and the round Tools button (`fab`) cover the lower rows. Never
+  `tapOn: "<tool>"` or `scrollUntilVisible` for a tool: the first can hit the Tools button, the second swipes from the
+  header and doesn't move the list. `open_tool` swipes inside the list in short steps, waits for it to stop, and taps
+  the left part of the row.
+- **Empty states are layouts, not text views.** `emptyStateLayout` is a `LinearLayout` and the text inside it has no id.
+  Use `{text: "...", childOf: {id: emptyStateLayout}}`, never `{id: emptyStateLayout, text: "..."}`.
+- **Toolbar titles repeat tool button labels** ("Logger", "Bundle monitor", ...). Anchor a title with
+  `childOf: {id: toolbar}`, or assert an id that only exists on the tool's screen.
+- **No flow may open the sample's Java screen before using another tool.** `JavaMainActivity` calls
+  `Sentinel.watch()` again with a smaller tool set that stays until the next cold start, and its `TimberTool` resets
+  the Timber tag filter.
+- **Keep the release sample off the device.** `com.infinum.sentinel.sample` also handles `sentinelsample://`, so the
+  deep-link flows get an "Open with" chooser. Uninstall it, or `adb shell pm disable-user --user 0
+  com.infinum.sentinel.sample`.
+- **`rightOf`, `below` and `above` pick the nearest match, which is not always the row you mean.** The Deep links rows
+  all have a `launchButton`, and `rightOf` a link's text found Product 123's button for the Promo row. Use `index` when
+  the rows are static and the relation is ambiguous.
+- **Tools open in their own task.** `back` from the sample's deep link screen lands on the sample's main screen, not on
+  the tool. Reopen the sheet (`reopen_sentinel`) and the tool before asserting on it.
+- **Bundle monitor has two `BundleActivity` rows** (saved state, empty, and intent extras). Select the row by its type
+  label (`typeView`), not by the class name. The details screen lists only nested bundles, so plain extras are not
+  rows: assert the toolbar subtitle instead.
+- **The Deep links variant editor prefills the path with the template** (`catalog/product/`). Type only the part that
+  replaces the `*`.
+- **Section headers are upper case** in the hierarchy (`USER CERTIFICATES`). Match them with `(?i)`.
+- **The crash and ANR monitors are off by default.** A crash or ANR kills the sample (its handlers call `exitProcess`).
 
 ## Writing a new flow
 

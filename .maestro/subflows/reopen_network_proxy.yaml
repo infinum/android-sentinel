@@ -7,6 +7,9 @@ appId: com.infinum.sentinel.sample.debug
     direction: UP
 - tapOn:
     id: "showSentinel"
-- tapOn: "Network Proxy"
+- runFlow:
+    file: open_tool.yaml
+    env:
+      TOOL_NAME: "Network Proxy"
 - assertVisible:
     id: "addRuleButton"

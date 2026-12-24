@@ -1,0 +1,15 @@
+appId: com.infinum.sentinel.sample.debug
+name: Collar - opens its empty analytics list
+tags:
+  - regression
+properties:
+  junitClassname: e2e.collar
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Analytics"
+- assertVisible:
+    id: "instructionsLabel"
+    text: "No analytics have been collected."

@@ -1,0 +1,21 @@
+appId: com.infinum.sentinel.sample.debug
+name: Deep links - a link the app doesn't handle shows a message
+tags:
+  - regression
+properties:
+  junitClassname: e2e.deeplinks
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Deep links"
+# rightOf picks the nearest launchButton, which here is Product 123's, so use the position: the
+# example links are static in the sample, Promo is the second row.
+- tapOn:
+    id: "launchButton"
+    index: 1
+- tapOn: "Open in this app"
+- assertVisible:
+    id: "snackbar_text"
+    text: "This app doesn't handle this link."
