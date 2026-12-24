@@ -3,7 +3,7 @@
 End-to-end flows for the sample app, written with [Maestro](https://maestro.dev). They run unattended and
 check behaviour through the real UI. They cover every tool the sample registers: one `opens` flow per tool, plus
 journeys for the tools with their own behaviour (Network Proxy, Timber, Network Emulator, Deep links, Bundle monitor,
-Annotations, Certificates). Put flows for a tool in its own folder under `flows/`.
+Annotations, Certificates, Crash monitor) and for the airplane mode trigger. Put flows for a tool in its own folder under `flows/`.
 
 ## What you need on a machine
 
@@ -59,7 +59,7 @@ find .maestro/flows .maestro/subflows -name '*.yaml' -print0 | xargs -0 -n1 maes
   config.yaml                  workspace config: which flows run, excluded tags, animations off
   flows/<tool>/                one user journey per file (annotations, bundlemonitor, certificates,
                                chucker, collar, crashmonitor, dbinspector, deeplinks, external, leakcanary,
-                               networkemulator, networkproxy, showkase, timber)
+                               networkemulator, networkproxy, showkase, timber, triggers)
   subflows/                    reusable steps, never run on their own
 ```
 
@@ -75,7 +75,8 @@ plus journeys for the tools with their own behaviour. All of them work offline e
 | `certificates` | `opens`, `details` | regression | no |
 | `chucker` | `opens` (setup screen only: the sample has no Chucker interceptor) | regression | no |
 | `collar` | `opens` (empty state only: the sample sends no events) | regression | no |
-| `crashmonitor` | `opens` (empty state only, see below) | smoke, regression | no |
+| `crashmonitor` | `opens` (empty state only) | smoke, regression | no |
+| `crashmonitor` | `records_exception` | regression | no |
 | `dbinspector` | `opens` | regression | no |
 | `deeplinks` | `opens` | smoke, regression | no |
 | `deeplinks` | `launch_example`, `unhandled_web_link`, `template_variant` | regression | no |
@@ -85,6 +86,7 @@ plus journeys for the tools with their own behaviour. All of them work offline e
 | `networkemulator` | `opens` | smoke, regression | no |
 | `networkemulator` | `full_failure_rate`, `reset_defaults` | regression | no |
 | `showkase` | `opens` | smoke, regression | no |
+| `triggers` | `airplane_mode` | regression | no |
 | `timber` | `opens` | smoke, regression | no |
 | `timber` | `tagged_logs_shown`, `untagged_logs_hidden`, `log_file_delete`, `search_filters` | regression | no |
 | `networkproxy` | `mock_rule_returns_body`, `mock_error_status_fails_the_call` | smoke, regression | no |
@@ -94,9 +96,8 @@ plus journeys for the tools with their own behaviour. All of them work offline e
 
 Not covered on purpose:
 
-- **Crash monitor journeys** (an exception is recorded, clear). Not written yet. They need exception monitoring switched
-  on. Leave ANR monitoring off: it has its own switch, and the sample's ANR listener calls `exitProcess`, so a slow
-  emulator could end the flow. The sample's exception handler also calls `exitProcess`, so relaunch the app after the crash.
+- **Clearing crashes and ANRs.** A recorded exception is covered; these are not. An ANR journey needs ANR monitoring
+  on, and the sample's ANR listener calls `exitProcess`, so a slow emulator could end the flow early.
 - **Google Play and AppGallery** (`wip`): on an emulator they fall back to an `https://` intent, and with no browser
   installed the app dies on an uncaught `ActivityNotFoundException`. Use a fixed CI image first.
 - **LeakCanary** (`wip`): it forces a heap dump that can freeze a slow emulator.
@@ -135,6 +136,9 @@ which holds online (real response) and offline (failure message).
   Maestro applies the index after filtering, so the assertion can look for a match that does not exist.
 - **The main screen scrolls.** After `fetch_httpbin` the "Show manually now" button is off screen, which is why
   `reopen_network_proxy` scrolls up first.
+- **The main screen draws under the status bar.** A button there counts as visible, but tapping it does nothing. After
+  scrolling up, drag the content down a little before tapping, as `reopen_sentinel` does. `centerElement` doesn't work
+  for this: "Show manually now" is near the top of the list and can never reach the middle.
 - **Menu items are found by id** (`save`, `format`). The overflow menu is found by its description
   `"More options"`, which is English-only. `format` is shown in the toolbar only if there is room, so tap it
   through `format_body`.

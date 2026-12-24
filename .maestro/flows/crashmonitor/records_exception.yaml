@@ -1,0 +1,42 @@
+appId: com.infinum.sentinel.sample.debug
+name: Crash monitor - an uncaught exception is recorded with its stack trace
+tags:
+  - regression
+properties:
+  junitClassname: e2e.crashmonitor
+---
+- runFlow: ../../subflows/launch_clean.yaml
+# The settings button is the toolbar's navigation icon. It has no id, only its description.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      id: "uncaughtExceptionSwitch"
+    direction: DOWN
+- tapOn:
+    id: "uncaughtExceptionSwitch"
+- assertVisible:
+    id: "uncaughtExceptionSwitch"
+    checked: true
+- back
+# Wait for the sheet, or the next back can arrive too early and leave the app
+- runFlow: ../../subflows/assert_sheet_open.yaml
+- runFlow: ../../subflows/dismiss_sentinel.yaml
+- runFlow:
+    file: ../../subflows/tap_on_main.yaml
+    env:
+      TARGET_ID: "generateException"
+      DIRECTION: "DOWN"
+# The sample's exception handler ends the process, so start it again. The crash has to survive that.
+- runFlow: ../../subflows/launch_warm.yaml
+- runFlow:
+    file: ../../subflows/open_tool.yaml
+    env:
+      TOOL_NAME: "Crash monitor"
+- assertVisible:
+    id: "exceptionView"
+    text: "(?s).*RuntimeException.*"
+- tapOn:
+    id: "exceptionView"
+- assertVisible:
+    id: "stackTraceView"
+    text: "(?s).*RuntimeException: This is a test exception!.*at .*MainActivity.*"

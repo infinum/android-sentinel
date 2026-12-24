@@ -5,6 +5,13 @@ appId: com.infinum.sentinel.sample.debug
     element:
       id: "showSentinel"
     direction: UP
+# A button under the status bar counts as visible, but a tap on it does nothing. Drag the content down a bit.
+- swipe:
+    start: 50%,50%
+    end: 50%,58%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     id: "showSentinel"
 - runFlow:
