@@ -8,7 +8,7 @@ internal data class ThreadGroupData(
     @SerialName("name")
     val name: String,
     @SerialName("parent")
-    val parent: String,
+    val parent: String?,
     @SerialName("active_count")
     val activeCount: Int,
 )

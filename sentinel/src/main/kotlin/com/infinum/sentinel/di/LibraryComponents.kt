@@ -51,6 +51,13 @@ internal object LibraryComponents {
     @Suppress("LateinitUsage")
     private lateinit var presentationComponent: PresentationComponent
 
+    /**
+     * Whether [initialize] ran in this process. App Startup runs it only in the app's default process,
+     * while the host's Application, and so [Sentinel.watch], runs in every process.
+     */
+    val isInitialized: Boolean
+        get() = ::presentationComponent.isInitialized
+
     fun initialize(context: Context) {
         dataComponent = DataComponent::class.create(context)
         domainComponent = DomainComponent::class.create(context, dataComponent)

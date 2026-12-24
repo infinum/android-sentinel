@@ -170,9 +170,9 @@ A set of tools should be provided as a _watch_ parameter. This set of tools can 
 ### App Startup
 
 Under the hood Sentinel is using [App Startup library](https://developer.android.com/topic/libraries/app-startup) to initialize itself. 
-If you are using [App Startup library](https://developer.android.com/topic/libraries/app-startup) in your project, you might encounter errors related to Sentinel's initialization.
+If you are using [App Startup library](https://developer.android.com/topic/libraries/app-startup) in your project, your initializer can run before Sentinel's. _Sentinel_ then ignores your `watch` call and only writes a warning to Logcat, so it stays off.
 
-To avoid errors simply add dependency to Sentinel's initializer in your initializer:
+To avoid this, add a dependency to Sentinel's initializer in your initializer:
 
 ```kotlin
 class SentinelInitializer : Initializer<Unit> {
@@ -193,6 +193,11 @@ class SentinelInitializer : Initializer<Unit> {
     )
 }
 ```
+
+### Multiple processes
+
+_Sentinel_ runs only in your app's default process. If your app has components in other processes
+(`android:process`), your Application class also runs there. Calls to _Sentinel_ from those processes are ignored.
 
 ### Tools
 
@@ -510,6 +515,8 @@ Sentinel.setAnrListener { exception ->
     exitProcess(exception.hashCode())
 }
 ```
+
+Pass `null` to `setExceptionHandler` to go back to the handler that was installed before _Sentinel_.
 
 ### Bundle monitor
 
