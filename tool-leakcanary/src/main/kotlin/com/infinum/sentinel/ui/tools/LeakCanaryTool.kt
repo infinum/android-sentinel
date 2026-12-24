@@ -3,6 +3,7 @@ package com.infinum.sentinel.ui.tools
 import android.view.View
 import com.infinum.sentinel.Sentinel
 import com.infinum.sentinel.tool.leakcanary.R
+import leakcanary.AppWatcher
 import leakcanary.LeakCanary
 
 /**
@@ -21,7 +22,10 @@ public data class LeakCanaryTool(
         },
 ) : Sentinel.Tool {
     init {
-        LeakCanary.showLeakDisplayActivityLauncherIcon(false)
+        // LeakCanary installs itself only in the app's default process and throws here in any other one
+        if (AppWatcher.isInstalled) {
+            LeakCanary.showLeakDisplayActivityLauncherIcon(false)
+        }
         LeakCanary.config = LeakCanary.config.copy(dumpHeap = false)
     }
 

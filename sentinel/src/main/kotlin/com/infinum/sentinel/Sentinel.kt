@@ -1,5 +1,6 @@
 package com.infinum.sentinel
 
+import android.util.Log
 import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -12,8 +13,13 @@ import java.io.PrintStream
 import java.util.Locale
 
 public object Sentinel {
+    private const val LOG_TAG = "Sentinel"
+
     /**
      * Used to initialize Sentinel.
+     *
+     * Sentinel runs only in the app's default process. In any other process this call, like every other
+     * call on this object, is ignored with a warning in Logcat.
      *
      * @param tools list of tools you want to have e.g. ChuckerTool
      * @param targetedPreferences map of preference files and their properties, used to make finding specific
@@ -38,27 +44,52 @@ public object Sentinel {
         tools: Set<Tool> = setOf(),
         targetedPreferences: Map<String, List<String>> = mapOf(),
     ): Sentinel {
-        LibraryComponents.setup(tools, targetedPreferences) { LibraryComponents.presentation().show() }
+        ifInitialized("watch") {
+            LibraryComponents.setup(tools, targetedPreferences) { LibraryComponents.presentation().show() }
+        }
         return this
     }
 
     @JvmStatic
     public fun show(): Unit = showInternal()
 
+    /**
+     * Sets the handler that receives an uncaught exception after Sentinel has recorded it.
+     *
+     * @param handler replaces the handler that was installed before Sentinel. Pass null to restore that one.
+     */
     @JvmStatic
     public fun setExceptionHandler(handler: Thread.UncaughtExceptionHandler?): Unit =
-        LibraryComponents.presentation().setExceptionHandler(handler)
+        ifInitialized("setExceptionHandler") { LibraryComponents.presentation().setExceptionHandler(handler) }
 
     @JvmStatic
-    public fun setAnrListener(listener: ApplicationNotRespondingListener?): Unit = LibraryComponents.presentation().setAnrListener(listener)
+    public fun setAnrListener(listener: ApplicationNotRespondingListener?): Unit =
+        ifInitialized("setAnrListener") { LibraryComponents.presentation().setAnrListener(listener) }
 
     /**
      * Used for manually showing Sentinel UI
      */
-    private fun showInternal() {
-        val manualTrigger = ManualTrigger()
-        if (manualTrigger.active) {
-            LibraryComponents.presentation().show()
+    private fun showInternal() =
+        ifInitialized("show") {
+            val manualTrigger = ManualTrigger()
+            if (manualTrigger.active) {
+                LibraryComponents.presentation().show()
+            }
+        }
+
+    private inline fun ifInitialized(
+        functionName: String,
+        block: () -> Unit,
+    ) {
+        if (LibraryComponents.isInitialized) {
+            block()
+        } else {
+            Log.w(
+                LOG_TAG,
+                "Sentinel.$functionName() was ignored because Sentinel is not initialized in this process. " +
+                    "This is expected outside the app's default process. In the default process, " +
+                    "make sure that SentinelInitializer runs first.",
+            )
         }
     }
 

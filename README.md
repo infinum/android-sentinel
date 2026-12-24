@@ -194,6 +194,13 @@ class SentinelInitializer : Initializer<Unit> {
 }
 ```
 
+If `Sentinel` is used before its initializer has run, the call is ignored and a warning is written to Logcat.
+
+### Multiple processes
+
+_Sentinel_ runs only in your app's default process. If your app has components in other processes
+(`android:process`), your Application class also runs there. Calls to _Sentinel_ from those processes are ignored.
+
 ### Tools
 
 _Sentinel_ provides several different levels of tools for a developer to implement.
