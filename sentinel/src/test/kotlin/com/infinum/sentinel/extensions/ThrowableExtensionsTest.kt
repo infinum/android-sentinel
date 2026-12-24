@@ -113,6 +113,19 @@ internal class ThrowableExtensionsTest {
     }
 
     @Test
+    fun hugeFileName_isShortened() {
+        val fileName = "\u0001".repeat(3_000_000)
+        val exception =
+            IllegalStateException("boom").apply { stackTrace = arrayOf(frame("com.example.Repository", "load", fileName, 42)) }
+
+        val data = exception.asExceptionData()
+
+        assertFitsInDatabaseRow(data)
+        assertEquals("\u0001".repeat(256) + "... 2999744 more characters", data.file)
+        assertEquals(42, data.lineNumber)
+    }
+
+    @Test
     fun longCauseChain_keepsRootCauseAndCountsOmittedCauses() {
         val data = chainOf(causes = 1_000, frames = Array(300) { wrapperFrame }).asExceptionData()
 

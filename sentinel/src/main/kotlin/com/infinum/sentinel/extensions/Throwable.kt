@@ -6,8 +6,10 @@ import java.util.Collections
 import java.util.IdentityHashMap
 
 // A database row larger than about 2 MB cannot be read back, and one such crash fails loading all of them. JSON takes at
-// most 6 bytes for a character, so an exception with this many stays below that whatever its text is
+// most 6 bytes for a character, so an exception with this many stays below that whatever its text is. The file name and the
+// notes on what was left out come on top, and are small enough to fit in the remaining space
 private const val MAX_STORED_CHARS = 262_144
+private const val MAX_FILE_NAME_CHARS = 256
 
 // At most a quarter of the characters go to the name and half to the message, which leaves the rest for frames
 private const val NAME_DIVISOR = 4
@@ -33,7 +35,7 @@ internal fun Throwable.asExceptionData(isANR: Boolean = false): ExceptionData {
         name = outermost.name,
         message = outermost.message,
         stackTrace = outermost.stackTrace,
-        file = frame?.fileName,
+        file = frame?.fileName?.shortened(MAX_FILE_NAME_CHARS),
         lineNumber = frame?.lineNumber ?: Int.MIN_VALUE,
         isANRException = isANR,
         causes =
