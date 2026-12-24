@@ -1,0 +1,31 @@
+appId: com.infinum.sentinel.sample.debug
+name: Triggers - airplane mode opens Sentinel after the app was in the background
+tags:
+  - regression
+properties:
+  junitClassname: e2e.triggers
+# Airplane mode left on would break the flows that need the network, also when this one fails
+onFlowStart:
+  - setAirplaneMode: disabled
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../subflows/launch_clean.yaml
+- runFlow: ../../subflows/dismiss_sentinel.yaml
+- pressKey: home
+- assertNotVisible:
+    id: "showSentinel"
+- launchApp:
+    stopApp: false
+# The foreground trigger opens the sheet again, which also shows that the app really was in the background.
+# Close it, or the last assertion would pass without airplane mode.
+- extendedWaitUntil:
+    visible:
+      id: "bottomNavigation"
+    timeout: 30000
+- runFlow: ../../subflows/dismiss_sentinel.yaml
+- assertNotVisible:
+    id: "bottomNavigation"
+- setAirplaneMode: enabled
+- assertVisible:
+    id: "bottomNavigation"
