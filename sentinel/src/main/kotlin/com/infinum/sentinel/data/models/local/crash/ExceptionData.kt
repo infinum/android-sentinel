@@ -17,6 +17,20 @@ internal data class ExceptionData(
     val stackTrace: List<String>,
     @SerialName("is_ANR_exception")
     val isANRException: Boolean = false,
+    // Outermost first, so the root cause is last. Defaulted so that crashes stored without it still decode
+    @SerialName("causes")
+    val causes: List<CauseData> = emptyList(),
 ) {
-    fun asPrint(spacer: String = "\n\t\t\t"): String = "$name: $message ${stackTrace.joinToString { "$spacer at $it" }}"
+    fun asPrint(spacer: String = "\n\t\t\t"): String =
+        printThrowable(name, message, stackTrace, spacer) +
+            causes.joinToString("") {
+                "${spacer}Caused by: ${printThrowable(it.name, it.message, it.stackTrace, spacer)}"
+            }
+
+    private fun printThrowable(
+        name: String?,
+        message: String?,
+        stackTrace: List<String>,
+        spacer: String,
+    ): String = "$name: $message ${stackTrace.joinToString { "$spacer at $it" }}"
 }

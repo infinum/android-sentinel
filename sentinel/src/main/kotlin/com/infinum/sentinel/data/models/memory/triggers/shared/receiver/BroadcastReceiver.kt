@@ -26,6 +26,9 @@ internal class BroadcastReceiver(
                 context: Context,
                 intent: Intent,
             ) {
+                // Registering replays the last sticky state, which is not a change to react to
+                if (isInitialStickyBroadcast) return
+
                 for (instruction in instructions) {
                     if (instruction.matches(intent)) {
                         instruction.execution().invoke(intent)

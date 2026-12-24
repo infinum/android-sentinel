@@ -18,10 +18,10 @@ internal class SentinelUiAnrObserver(
     @Synchronized
     override fun start() =
         synchronized(observerRunnable) {
+            // Clear an earlier stop request, also one made before the observer ever ran
+            observerRunnable.unstop()
             if (observerRunnable.isStopped) {
                 executor.execute(observerRunnable)
-            } else {
-                observerRunnable.unstop()
             }
         }
 
