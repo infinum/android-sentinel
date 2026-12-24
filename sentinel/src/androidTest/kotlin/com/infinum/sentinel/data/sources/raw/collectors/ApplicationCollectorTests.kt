@@ -1,5 +1,8 @@
 package com.infinum.sentinel.data.sources.raw.collectors
 
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -144,6 +147,19 @@ internal class ApplicationCollectorTests {
         assertNotNull(actualApplicationData.taskAffinity)
         assertTrue(actualApplicationData.taskAffinity.isNotBlank())
         assertEquals(TASK_AFFINITY, actualApplicationData.taskAffinity)
+    }
+
+    @Test
+    @SmallTest
+    fun application_withEmptyTaskAffinity() {
+        // The platform reports android:taskAffinity="" as null.
+        val context =
+            object : ContextWrapper(ApplicationProvider.getApplicationContext<Context>()) {
+                override fun getApplicationInfo(): ApplicationInfo =
+                    ApplicationInfo(super.getApplicationInfo()).apply { taskAffinity = null }
+            }
+
+        assertEquals("", ApplicationCollector(context)().taskAffinity)
     }
 
     @Test

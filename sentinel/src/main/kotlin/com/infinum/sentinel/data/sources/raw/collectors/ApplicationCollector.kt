@@ -52,7 +52,8 @@ internal class ApplicationCollector(
                 targetSdk = "${applicationInfo.targetSdkVersion}",
                 packageName = packageName,
                 processName = applicationInfo.processName,
-                taskAffinity = applicationInfo.taskAffinity,
+                // null when the app declares android:taskAffinity=""
+                taskAffinity = applicationInfo.taskAffinity.orEmpty(),
                 localeLanguage = currentLocale?.language.orEmpty(),
                 localeCountry = currentLocale?.country.orEmpty(),
                 installerPackageId = installerPackage.orEmpty(),
