@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
+import com.infinum.sentinel.di.LibraryComponents
 
 /**
  * Runs in the `:secondary` process, where App Startup does not initialize Sentinel, and calls Sentinel there.
@@ -15,6 +16,7 @@ internal class SecondaryProcessProvider : ContentProvider() {
         val URI: Uri = Uri.parse("content://com.infinum.sentinel.test.secondary")
 
         const val KEY_PID = "pid"
+        const val KEY_INITIALIZED = "initialized"
         const val KEY_FAILURE = "failure"
     }
 
@@ -37,6 +39,7 @@ internal class SecondaryProcessProvider : ContentProvider() {
             }
         return Bundle().apply {
             putInt(KEY_PID, Process.myPid())
+            putBoolean(KEY_INITIALIZED, LibraryComponents.isInitialized)
             putString(KEY_FAILURE, result.exceptionOrNull()?.stackTraceToString())
         }
     }

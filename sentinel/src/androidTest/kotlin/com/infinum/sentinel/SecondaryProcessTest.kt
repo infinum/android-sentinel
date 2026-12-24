@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Process
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -29,6 +30,7 @@ internal class SecondaryProcessTest {
         val result = context.contentResolver.call(SecondaryProcessProvider.URI, method, null, null)!!
 
         assertNotEquals(Process.myPid(), result.getInt(SecondaryProcessProvider.KEY_PID))
+        assertFalse(result.getBoolean(SecondaryProcessProvider.KEY_INITIALIZED))
         assertNull(result.getString(SecondaryProcessProvider.KEY_FAILURE))
     }
 }

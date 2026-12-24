@@ -22,7 +22,7 @@ public data class LeakCanaryTool(
         },
 ) : Sentinel.Tool {
     init {
-        // LeakCanary installs itself only in the app's default process and throws here in any other one
+        // Throws when LeakCanary is not installed: in any process but the default one, or before a manual install
         if (AppWatcher.isInstalled) {
             LeakCanary.showLeakDisplayActivityLauncherIcon(false)
         }

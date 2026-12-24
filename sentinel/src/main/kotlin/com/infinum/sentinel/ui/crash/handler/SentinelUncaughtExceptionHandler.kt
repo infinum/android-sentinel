@@ -25,7 +25,7 @@ internal class SentinelUncaughtExceptionHandler(
     private var currentDefaultHandler: Thread.UncaughtExceptionHandler? = originalDefaultHandler
 
     /**
-     * Whatever goes wrong while recording, the next handler must still run: it is what reports the crash
+     * Even when recording throws, the next handler must still run: it is what reports the crash
      * to the host's crash reporter and ends the process.
      */
     @Suppress("TooGenericExceptionCaught")
@@ -38,7 +38,7 @@ internal class SentinelUncaughtExceptionHandler(
                 record(t, e)
             }
         } catch (recordingFailure: Throwable) {
-            Log.e("Sentinel", "Failed to record a crash", recordingFailure)
+            Log.e("Sentinel", "Failed to record a crash or to notify about it", recordingFailure)
         } finally {
             currentDefaultHandler?.uncaughtException(t, e)
         }
