@@ -94,9 +94,9 @@ plus journeys for the tools with their own behaviour. All of them work offline e
 
 Not covered on purpose:
 
-- **Crash monitor journeys** (an exception is recorded, clear). They need the crash monitor on, which also starts the
-  ANR watchdog because of a bug in `DomainComponent` (the ANR observer follows `notifyExceptions`), and the sample's
-  ANR listener calls `exitProcess`. Add them after that bug is fixed.
+- **Crash monitor journeys** (an exception is recorded, clear). Not written yet. They need exception monitoring switched
+  on. Leave ANR monitoring off: it has its own switch, and the sample's ANR listener calls `exitProcess`, so a slow
+  emulator could end the flow. The sample's exception handler also calls `exitProcess`, so relaunch the app after the crash.
 - **Google Play and AppGallery** (`wip`): on an emulator they fall back to an `https://` intent, and with no browser
   installed the app dies on an uncaught `ActivityNotFoundException`. Use a fixed CI image first.
 - **LeakCanary** (`wip`): it forces a heap dump that can freeze a slow emulator.
